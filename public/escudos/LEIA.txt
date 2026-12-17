@@ -1,0 +1,1 @@
+Coloque aqui os escudos oficiais em PNG: sao-paulo.png, real-madrid.png, gremio.png (minúsculas, sem acento, hífen no lugar de espaço).

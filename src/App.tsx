@@ -1,0 +1,111 @@
+import { useEffect, useState } from 'react'
+import events from './data/events.json'
+import Crest from './components/Crest'
+import Pitch from './components/Pitch'
+import { Career, GOALS, achieved, marks, canStay, category, choose, newCareer, posts, sign } from './engine/engine'
+
+const load = (k: string, d: any) => { try { return JSON.parse(localStorage.getItem(k)!) ?? d } catch { return d } }
+const FX: Record<string, string> = { fis: 'Forma', moral: 'Moral', disc: 'Disciplina', pop: 'Fama', elenco: 'Elenco', tec: 'Evolução', money: 'Dinheiro' }
+const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
+
+export default function App() {
+  const [c, setC] = useState<Career | null>(() => load('cbr2', null))
+  const [history, setHistory] = useState<string[]>(() => load('cbr-hist', []))
+  const [goal, setGoal] = useState('')
+  const [f, setF] = useState({ name: '', nick: '', state: 'SP', foot: 'Direito', number: 10, pos: 'Centroavante', mode: 1 })
+  const [party, setParty] = useState<number[]>([])
+  const [news, setNews] = useState('')
+  useEffect(() => { try { localStorage.setItem('cbr2', JSON.stringify(c)); localStorage.setItem('cbr-hist', JSON.stringify(history)) } catch {} }, [c, history])
+  const set = (k: string, v: any) => setF({ ...f, [k]: v })
+  const reset = () => { setC(null); setGoal(''); setNews('') }
+  const advance = (n: Career) => {
+    const before = c ? marks(c) : []
+    setParty(marks(n).flatMap((v, i) => v && !before[i] ? [i] : []))
+    setC(n)
+  }
+  const decide = (i: number) => {
+    const n = choose(c!, i), s = n.seasons.slice(c!.seasons.length)
+    setNews(`Você jogou ${s.length} temporada(s): ${s.reduce((t, x) => t + x.goals, 0)} gols e ${s.reduce((t, x) => t + x.assists, 0)} assistências. Overall foi de ${c!.ov} para ${n.ov}.`)
+    advance(n)
+  }
+
+  if (!c && !goal) return <main>
+    <h1>Carreira BR</h1><p>Você tem 16 anos. Qual é o seu sonho?</p>
+    <div className="grid">{GOALS.map(g => <button key={g} className="card big" onClick={() => setGoal(g)}>{g}</button>)}</div>
+    {history.length > 0 && <><h3>Carreiras encerradas</h3>{history.map((h, i) => <p key={i}>{h}</p>)}</>}
+  </main>
+
+  if (!c) return <main>
+    <h2>Crie seu jogador</h2>
+    <p>1. Toque no campo para escolher a posição: <b>{f.pos}</b></p>
+    <Pitch value={f.pos} onChange={p => set('pos', p)} />
+    <p>2. Complete sua ficha.</p>
+    <div className="grid">
+      <label>Nome e sobrenome<input value={f.name} onChange={e => set('name', e.target.value)} /></label>
+      <label>Apelido<input value={f.nick} onChange={e => set('nick', e.target.value)} /></label>
+      <label>Estado<select value={f.state} onChange={e => set('state', e.target.value)}>{'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ').map(s => <option key={s}>{s}</option>)}</select></label>
+      <label>Pé dominante<select value={f.foot} onChange={e => set('foot', e.target.value)}><option>Direito</option><option>Esquerdo</option></select></label>
+      <label>Camisa<input type="number" min={1} max={99} value={f.number} onChange={e => set('number', +e.target.value)} /></label>
+      <label>Ritmo<select value={f.mode} onChange={e => set('mode', +e.target.value)}><option value={1}>Intenso (1 temporada por decisão)</option><option value={2}>Normal (2 temporadas)</option><option value={3}>Rápido (3 temporadas)</option></select></label>
+    </div>
+    <button className="main" disabled={!f.name.trim()} onClick={() => setC(newCareer({ ...f, goal }))}>Ver propostas</button>
+    {!f.name.trim() && <p>Digite seu nome para continuar.</p>}
+  </main>
+
+  const sum = (k: 'games' | 'goals' | 'assists' | 'clean') => c.seasons.reduce((t, s) => t + s[k], 0)
+  const e = events.find(x => x.id === c.ev)
+  const cards = <div className="stats">{([['⚽', 'Gols', sum('goals')], ['👟', 'Assistências', sum('assists')], ['🏟️', 'Jogos', sum('games')], ['📈', 'Overall', c.ov], ['⭐', 'Nota média', c.seasons.length ? (c.seasons.reduce((t, s) => t + s.rating, 0) / c.seasons.length).toFixed(1) : '-'], ...(c.pos === 'Goleiro' ? [['🧤', 'Sem sofrer gol', sum('clean')]] : [])] as [string, string, string | number][]).map(([icon, label, v]) => <div key={label}><span>{icon}</span><b>{v}</b>{label}</div>)}</div>
+  const stats = <><b>{sum('games')}</b> jogos, <b>{sum('goals')}</b> gols, <b>{sum('assists')}</b> assistências{c.pos === 'Goleiro' && <>, <b>{sum('clean')}</b> jogos sem sofrer gol</>}</>
+
+  return <main>
+    <header className="shirt">
+      <strong>{c.number}</strong>
+      <div><h2>{c.nick || c.name}</h2><p>{c.pos}, {c.age} anos, {c.club?.n ?? 'sem clube'}</p>
+        <p className={achieved(c) ? 'gold' : ''}>Sonho: {c.goal}{achieved(c) && ' (conquistado!)'}</p></div>
+      {c.club && <Crest name={c.club.n} size={72} />}
+    </header>
+    {cards}
+    {news && <p className="tip">{news}</p>}
+    {party.length > 0 && <div className="party" role="dialog" aria-modal="true"><div>
+      <span>🎉🏆🎉</span><h2>{party.map(i => ['Você é o melhor do mundo!', 'Você jogou a Copa do Mundo!', 'Você vestiu a amarelinha!', 'Você chegou à Europa!'][i]).join(' ')}</h2>
+      <p>{achieved(c) ? 'Seu sonho já é realidade.' : 'Mais uma marca na sua história.'} A carreira continua.</p>
+      <button className="main" onClick={() => setParty([])}>Continuar carreira</button>
+    </div></div>}
+    <div className="bars">{([['Forma', c.fis], ['Moral', c.moral], ['Disciplina', c.disc], ['Fama', c.pop], ['Elenco', c.elenco]] as const).map(([n, v]) => <label key={n}>{n} {Math.round(v)}<progress max={100} value={v} /></label>)}</div>
+
+    {(c.phase === 'offers' || c.phase === 'market') && <>
+      <h3>{c.phase === 'offers' ? 'Três propostas da base' : 'Janela de transferências'}</h3>
+      <p className="tip">Toque em um clube para assinar. Clube maior dá visibilidade; mais chance de jogar ajuda você a evoluir.</p>
+      <div className="grid">{c.offers.map(o => <button className="card" key={o.club.n} onClick={() => { setNews(''); advance(sign(c, o)) }}>
+        <Crest name={o.club.n} size={64} /><h4>{o.club.n}</h4>Prestígio e estrutura: {o.club.p}<br />Chance de jogar: {o.chance}%<br />Concorrência: {o.chance > 65 ? 'baixa' : o.chance > 35 ? 'média' : 'alta'}<br />Salário: {brl(o.salary)}/mês<br />Técnico espera: {o.chance > 65 ? 'que você decida jogos' : 'paciência e trabalho'}
+      </button>)}</div>
+      {c.phase === 'market' && canStay(c) && <button className="main" onClick={() => advance(sign(c, null))}>{c.contract > 0 ? 'Ficar no clube' : 'Renovar contrato'}</button>}
+      {c.phase === 'market' && c.age >= 32 && <button onClick={() => setC({ ...c, phase: 'post' })}>Aposentar</button>}
+    </>}
+
+    {c.phase === 'event' && e && <section className="news">
+      <h3>{e.t}</h3><p>{e.d}</p>
+      <p className="tip">Qual vai ser sua atitude? Cada opção mostra o que muda.</p>
+      {e.o.map((o, i) => <button key={i} className="card" onClick={() => decide(i)}><b>{o[0] as string}</b><br /><small>{Object.entries(o[1] as Record<string, number>).map(([k, v]) => `${FX[k]} ${v > 0 ? '▲' : '▼'}`).join('  ')}</small></button>)}
+    </section>}
+
+    {c.phase === 'post' && <><h3>Pendurou as chuteiras. E agora?</h3><div className="grid">{posts(c).map(([n, , text]) => <button className="card" key={n} onClick={() => {
+      setC({ ...c, phase: 'end', post: text })
+      setHistory([`${c.name}: ${category(c)}, pico ${c.peak}, depois ${n}`, ...history])
+    }}>{n}</button>)}</div></>}
+
+    {c.phase === 'end' && <section className="final">
+      <h1>{category(c)}</h1><p>“{c.post}”</p>
+      <p>{c.name} ({c.state}) parou aos {c.age} anos. Overall máximo {c.peak}.</p><p>{stats}</p>
+      <p>{c.caps} convocações, {c.cups} Copas, {c.moves} transferências. Maior salário: {brl(c.topSalary)}. Patrimônio: {brl(c.money)}.</p>
+      <p>Clubes: {[...new Set(c.seasons.map(s => s.club))].join(', ')}</p>
+      <p className="gold">{c.titles.join(' | ') || 'Sem títulos'}</p>
+    </section>}
+
+    {c.seasons.length > 0 && <><h3>Linha do tempo</h3><p>{stats}</p><div className="scroll"><table>
+      <thead><tr>{['Ano', 'Idade', 'Clube', 'OVR', 'Jogos', 'Titular', 'Min', 'G', 'A', 'Nota', 'Destaques'].map(h => <th key={h}>{h}</th>)}</tr></thead>
+      <tbody>{[...c.seasons].reverse().map(s => <tr key={s.year}><td>{s.year}</td><td>{s.age}</td><td><Crest name={s.club} size={22} /> {s.club}</td><td>{s.ov}</td><td>{s.games}</td><td>{s.starts}</td><td>{s.mins}</td><td>{s.goals}</td><td>{s.assists}</td><td>{s.rating}</td><td>{s.notes.join(', ')}</td></tr>)}</tbody>
+    </table></div></>}
+    <button onClick={() => reset()}>{c.phase === 'end' ? 'Nova carreira' : 'Abandonar carreira'}</button>
+  </main>
+}

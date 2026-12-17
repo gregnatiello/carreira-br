@@ -1,0 +1,388 @@
+[
+ {
+  "id": "churrasco",
+  "t": "Churrasco na véspera da final",
+  "d": "Os parceiros já acenderam a brasa.",
+  "o": [
+   [
+    "Passar e voltar cedo",
+    {
+     "elenco": 8,
+     "fis": -4
+    }
+   ],
+   [
+    "Ficar até o fim",
+    {
+     "elenco": 12,
+     "fis": -15,
+     "disc": -10
+    }
+   ],
+   [
+    "Recusar e descansar",
+    {
+     "fis": 8,
+     "elenco": -6
+    }
+   ]
+  ]
+ },
+ {
+  "id": "balada",
+  "t": "Flagrado na balada após derrota",
+  "d": "O vídeo já está em todo grupo de torcida.",
+  "min": 18,
+  "o": [
+   [
+    "Pedir desculpas",
+    {
+     "disc": 4,
+     "pop": -3
+    }
+   ],
+   [
+    "Dizer que a folga é sua",
+    {
+     "pop": 8,
+     "disc": -10,
+     "moral": 4
+    }
+   ]
+  ]
+ },
+ {
+  "id": "atraso",
+  "t": "Atraso na concentração",
+  "d": "O treinador olhou o relógio e olhou para você.",
+  "o": [
+   [
+    "Assumir o erro",
+    {
+     "disc": 5,
+     "moral": -3
+    }
+   ],
+   [
+    "Culpar o trânsito",
+    {
+     "disc": -8
+    }
+   ]
+  ]
+ },
+ {
+  "id": "capitao",
+  "t": "O capitão pede ajuda",
+  "d": "O grupo rachou depois de três derrotas.",
+  "o": [
+   [
+    "Organizar uma resenha",
+    {
+     "elenco": 10,
+     "fis": -4
+    }
+   ],
+   [
+    "Cobrar na frente de todos",
+    {
+     "disc": 5,
+     "elenco": -7,
+     "moral": 5
+    }
+   ],
+   [
+    "Ficar na sua",
+    {
+     "elenco": -3
+    }
+   ]
+  ]
+ },
+ {
+  "id": "penalti",
+  "t": "Pênalti aos 48 do segundo tempo",
+  "d": "Clássico empatado. A bola está na sua mão.",
+  "o": [
+   [
+    "Bater",
+    {
+     "moral": 10,
+     "pop": 10
+    }
+   ],
+   [
+    "Deixar para o veterano",
+    {
+     "elenco": 6,
+     "pop": -4
+    }
+   ]
+  ]
+ },
+ {
+  "id": "meme",
+  "t": "Você virou meme",
+  "d": "Um domínio de canela rodou o país.",
+  "o": [
+   [
+    "Entrar na brincadeira",
+    {
+     "pop": 10,
+     "moral": 3
+    }
+   ],
+   [
+    "Sumir das redes",
+    {
+     "disc": 4,
+     "moral": -4
+    }
+   ]
+  ]
+ },
+ {
+  "id": "extra",
+  "t": "Treino por conta própria",
+  "d": "O preparador recomendou descanso, mas você quer mais.",
+  "o": [
+   [
+    "Treinar escondido",
+    {
+     "tec": 2,
+     "fis": -14
+    }
+   ],
+   [
+    "Descansar",
+    {
+     "fis": 10,
+     "disc": 4
+    }
+   ]
+  ]
+ },
+ {
+  "id": "imprensa",
+  "t": "Comentarista te chama de enganador",
+  "d": "Ao vivo, no programa da hora do almoço.",
+  "o": [
+   [
+    "Responder em campo",
+    {
+     "moral": 6,
+     "disc": 3
+    }
+   ],
+   [
+    "Rebater na entrevista",
+    {
+     "pop": 9,
+     "disc": -6
+    }
+   ]
+  ]
+ },
+ {
+  "id": "empresario",
+  "t": "Empresário quer forçar saída",
+  "d": "Ele diz que tem clube grande esperando.",
+  "min": 19,
+  "o": [
+   [
+    "Apoiar a pressão",
+    {
+     "pop": 4,
+     "elenco": -10,
+     "disc": -6
+    }
+   ],
+   [
+    "Segurar e jogar",
+    {
+     "disc": 6,
+     "elenco": 4
+    }
+   ]
+  ]
+ },
+ {
+  "id": "amigo",
+  "t": "Amigo de infância pede dinheiro",
+  "d": "Ele jura que o negócio é certo.",
+  "min": 20,
+  "o": [
+   [
+    "Emprestar",
+    {
+     "money": -200000,
+     "moral": 4
+    }
+   ],
+   [
+    "Negar",
+    {
+     "moral": -4
+    }
+   ]
+  ]
+ },
+ {
+  "id": "patrocinio",
+  "t": "Patrocínio de casa de apostas não, de chuteira",
+  "d": "Contrato bom, mas com muitas gravações.",
+  "pop": 40,
+  "o": [
+   [
+    "Assinar",
+    {
+     "money": 1500000,
+     "pop": 8,
+     "fis": -6
+    }
+   ],
+   [
+    "Focar no futebol",
+    {
+     "disc": 5,
+     "moral": 3
+    }
+   ]
+  ]
+ },
+ {
+  "id": "familia",
+  "t": "A família quer você por perto",
+  "d": "Sua mãe ligou chorando.",
+  "o": [
+   [
+    "Trazer a família",
+    {
+     "moral": 12,
+     "money": -100000
+    }
+   ],
+   [
+    "Ficar focado sozinho",
+    {
+     "disc": 4,
+     "moral": -8
+    }
+   ]
+  ]
+ },
+ {
+  "id": "vaia",
+  "t": "Vaiado ao ser substituído",
+  "d": "A torcida perdeu a paciência.",
+  "o": [
+   [
+    "Aplaudir a torcida",
+    {
+     "pop": 5,
+     "disc": 3
+    }
+   ],
+   [
+    "Mandar calar a boca",
+    {
+     "pop": -12,
+     "moral": 5,
+     "disc": -10
+    }
+   ]
+  ]
+ },
+ {
+  "id": "dor",
+  "t": "Dor na coxa antes da decisão",
+  "d": "O médico pede cautela.",
+  "o": [
+   [
+    "Jogar no sacrifício",
+    {
+     "pop": 8,
+     "elenco": 6,
+     "fis": -20
+    }
+   ],
+   [
+    "Ficar de fora",
+    {
+     "fis": 10,
+     "moral": -6
+    }
+   ]
+  ]
+ },
+ {
+  "id": "nando",
+  "t": "Craque Nando falou mal de você",
+  "d": "No programa Os Donos da Resenha, ele disse que você joga de salto alto. O que você vai fazer?",
+  "o": [
+   [
+    "Responder com gol no domingo",
+    {
+     "moral": 6,
+     "disc": 4
+    }
+   ],
+   [
+    "Rebater nas redes",
+    {
+     "pop": 12,
+     "disc": -8
+    }
+   ],
+   [
+    "Ligar para o programa e conversar",
+    {
+     "pop": 6,
+     "elenco": 3
+    }
+   ]
+  ]
+ },
+ {
+  "id": "podcast",
+  "t": "Convite para podcast",
+  "d": "Três horas de resenha ao vivo na véspera do treino.",
+  "o": [
+   [
+    "Ir e soltar o verbo",
+    {
+     "pop": 12,
+     "disc": -6,
+     "fis": -6
+    }
+   ],
+   [
+    "Recusar com educação",
+    {
+     "disc": 5
+    }
+   ]
+  ]
+ },
+ {
+  "id": "organizada",
+  "t": "Torcida na porta do CT",
+  "d": "Querem uma conversa sobre a fase do time.",
+  "o": [
+   [
+    "Ouvir a torcida",
+    {
+     "pop": 7,
+     "moral": -3
+    }
+   ],
+   [
+    "Sair pelos fundos",
+    {
+     "pop": -7,
+     "disc": 2
+    }
+   ]
+  ]
+ }
+]
