@@ -221,7 +221,7 @@ main{text-align:center}.shirt{justify-content:center;flex-wrap:wrap;text-align:l
     position:fixed;
     left:0;right:0;bottom:0;
     z-index:18;
-    height:270px;
+    height:300px;
     padding:12px 8px;
     border-top:1px solid #283147;
     background:#0c111cf7
@@ -236,8 +236,8 @@ main{text-align:center}.shirt{justify-content:center;flex-wrap:wrap;text-align:l
     padding:8px 0
   }
   .career-dashboard .transfer-window>.grid .card{
-    flex:0 0 150px;
-    min-height:150px;
+    flex:0 0 46vw;
+    min-height:178px;
     margin:0;
     padding:8px;
     text-align:center;

@@ -6,7 +6,7 @@ export const GOALS = ['Ser o melhor do mundo', 'Jogar uma Copa do Mundo', 'Jogar
 export type Offer = { club: Club; salary: number; chance: number }
 export type Season = { year: number; age: number; club: string; ov: number; games: number; starts: number; mins: number; goals: number; assists: number; clean: number; rating: number; notes: string[] }
 export type Player = { name: string; nick: string; state: string; foot: string; number: number; pos: string; goal: string; mode: number }
-export type Career = Player & { seed: number; age: number; year: number; ov: number; peak: number; pot: number; fis: number; moral: number; disc: number; pop: number; elenco: number; tec: number; money: number; club?: Club; salary: number; topSalary: number; contract: number; seasons: Season[]; caps: number; cups: number; europe: boolean; titles: string[]; moves: number; offers: Offer[]; phase: 'offers' | 'event' | 'market' | 'post' | 'end'; ev: string; used: string[]; post?: string; decisionChance: number; lastDecision?: 'good' | 'bad'; abandoned?: boolean }
+export type Career = Player & { seed: number; age: number; year: number; ov: number; peak: number; pot: number; fis: number; moral: number; disc: number; pop: number; elenco: number; tec: number; money: number; club?: Club; salary: number; topSalary: number; contract: number; seasons: Season[]; caps: number; cups: number; europe: boolean; titles: string[]; moves: number; offers: Offer[]; phase: 'offers' | 'event' | 'market' | 'post' | 'end'; ev: string; used: string[]; post?: string; decisionChance: number; lastDecision?: 'good' | 'bad'; abandoned?: boolean; canRenew?: boolean }
 
 export function rnd(c: { seed: number }) {
   let t = (c.seed = (c.seed + 0x6D2B79F5) | 0)
@@ -25,7 +25,7 @@ function makeOffers(c: Career, first = false): Offer[] {
 }
 
 export function newCareer(p: Player, seed = Date.now() | 0): Career {
-  const c: Career = { ...p, seed, age: 16, year: 2027, ov: 50, peak: 50, pot: 0, fis: 90, moral: 70, disc: 70, pop: 10, elenco: 60, tec: 0, money: 0, salary: 0, topSalary: 0, contract: 0, seasons: [], caps: 0, cups: 0, europe: false, titles: [], moves: 0, offers: [], phase: 'offers', ev: '', used: [], decisionChance: 70 }
+  const c: Career = { ...p, seed, age: 16, year: 2027, ov: 50, peak: 50, pot: 0, fis: 90, moral: 70, disc: 70, pop: 10, elenco: 60, tec: 0, money: 0, salary: 0, topSalary: 0, contract: 0, seasons: [], caps: 0, cups: 0, europe: false, titles: [], moves: 0, offers: [], phase: 'offers', ev: '', used: [], decisionChance: 70, canRenew: true }
   c.ov = c.peak = int(c, 48, 53)
   c.pot = int(c, 68, 86) + (rnd(c) < .25 ? int(c, 6, 12) : 0)
   c.offers = makeOffers(c, true)
@@ -96,10 +96,11 @@ export function choose(old: Career, option: number, success = true): Career {
     : clamp((c.decisionChance ?? 70) - 10, 30, 100)
   c.lastDecision = success ? 'good' : 'bad'
   c.fis = clamp(c.fis + 6)
-  for (let i = 0; i < c.mode; i++) {
+  for (let i = 0; i < 2; i++) {
     season(c)
-    if (c.age >= 39 || (c.age >= 34 && (c.ov < 66 || rnd(c) < .2))) { c.phase = 'post'; return c }
+    if (c.age >= 29 || (c.age >= 27 && (c.ov < 66 || rnd(c) < .2))) { c.phase = 'post'; return c }
   }
+  c.canRenew = rnd(c) < .55
   c.offers = makeOffers(c); c.phase = 'market'
   return c
 }

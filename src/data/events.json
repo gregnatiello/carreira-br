@@ -385,4 +385,170 @@
    ]
   ]
  }
+ ,
+ {
+  "id": "salario_atrasado",
+  "t": "Salário atrasado no clube",
+  "d": "O mês virou dois e o elenco começou a cobrar a diretoria.",
+  "o": [
+   [
+    "Fazer greve silenciosa",
+    {
+     "elenco": 10,
+     "disc": -5,
+     "moral": 4
+    }
+   ],
+   [
+    "Resolver com o empresário",
+    {
+     "disc": 3,
+     "elenco": -4
+    }
+   ],
+   [
+    "Publicar nas redes",
+    {
+     "pop": 12,
+     "disc": -8,
+     "elenco": -6
+    }
+   ]
+  ]
+ },
+ {
+  "id": "libertadores",
+  "t": "Jogo decisivo da Libertadores",
+  "d": "A arena está cheia e o técnico espera liderança.",
+  "o": [
+   [
+    "Pedir a bola no lance decisivo",
+    {
+     "moral": 10,
+     "pop": 10
+    }
+   ],
+   [
+    "Cumprir o esquema sem heroísmo",
+    {
+     "disc": 6,
+     "elenco": 5
+    }
+   ]
+  ]
+ },
+ {
+  "id": "selecao",
+  "t": "Primeira convocação para a Seleção",
+  "d": "Seu nome apareceu na lista da comissão técnica.",
+  "o": [
+   [
+    "Celebrar com a família",
+    {
+     "moral": 12,
+     "pop": 8,
+     "money": -50000
+    }
+   ],
+   [
+    "Voltar ao treino no mesmo dia",
+    {
+     "disc": 8,
+     "fis": -5
+    }
+   ]
+  ]
+ },
+ {
+  "id": "pix",
+  "t": "Pix de um desconhecido",
+  "d": "Um torcedor afirma que enviou dinheiro por engano e pede de volta.",
+  "o": [
+   [
+    "Devolver imediatamente",
+    {
+     "pop": 8,
+     "moral": 8
+    }
+   ],
+   [
+    "Ignorar o contato",
+    {
+     "disc": -4,
+     "moral": -6
+    }
+   ]
+  ]
+ },
+ {
+  "id": "patrimoniobairro",
+  "t": "Inauguração na cidade natal",
+  "d": "A prefeitura pede para você abrir o campo reformado.",
+  "o": [
+   [
+    "Ir conhecer a comunidade",
+    {
+     "pop": 10,
+     "moral": 6,
+     "fis": -4
+    }
+   ],
+   [
+    "Recusar por agenda esportiva",
+    {
+     "disc": 5,
+     "pop": -4
+    }
+   ]
+  ]
+ },
+ {
+  "id": "var",
+  "t": "Polêmica no lance no VAR",
+  "d": "A decisão pode mudar o jogo e a torcida exige atitude.",
+  "o": [
+   [
+    "Cercar o árbitro junto ao time",
+    {
+     "elenco": 8,
+     "disc": -8
+    }
+   ],
+   [
+    "Segurar o elenco e seguir jogando",
+    {
+     "disc": 8,
+     "moral": 4
+    }
+   ],
+   [
+    "Criticar o VAR após o jogo",
+    {
+     "pop": 8,
+     "disc": -6
+    }
+   ]
+  ]
+ },
+ {
+  "id": "baseamigo",
+  "t": "Amigo da base perde espaço",
+  "d": "Ele pede ajuda para não sair do clube.",
+  "o": [
+   [
+    "Conversar com o treinador",
+    {
+     "elenco": 8,
+     "moral": 5
+    }
+   ],
+   [
+    "Não se envolver",
+    {
+     "elenco": -5,
+     "disc": 2
+    }
+   ]
+  ]
+ }
 ]

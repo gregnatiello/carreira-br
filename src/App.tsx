@@ -39,8 +39,8 @@ export default function App() {
     const chance = weights[i] ?? 0
     setDecisionRolling(true)
     setRollingChoice(i)
-    setDecisionCountdown(4)
-    let seconds = 3
+    setDecisionCountdown(2)
+    let seconds = 1
     const timer = window.setInterval(() => {
       if (seconds > 0) {
         setDecisionCountdown(seconds)
@@ -53,8 +53,8 @@ export default function App() {
       const n = choose(c!, i, success), s = n.seasons.slice(c!.seasons.length)
       setDecisionResult({ success, chance: n.decisionChance })
       setNews(success
-        ? `Decisão assertiva (${chance}%): você jogou ${s.length} temporada(s) e somou ${s.reduce((t, x) => t + x.goals, 0)} gols com ${s.reduce((t, x) => t + x.assists, 0)} assistências. Overall de ${c!.ov} para ${n.ov}.`
-        : `Decisão errada (${chance}% de acerto): o resultado foi negativo. Você jogou ${s.length} temporada(s), mas perdeu moral e forma. Overall de ${c!.ov} para ${n.ov}.`)
+        ? `Decisão boa: você jogou ${s.length} temporada(s) e somou ${s.reduce((t, x) => t + x.goals, 0)} gols com ${s.reduce((t, x) => t + x.assists, 0)} assistências. Overall de ${c!.ov} para ${n.ov}.`
+        : `Decisão ruim: o resultado foi negativo. Você jogou ${s.length} temporada(s), mas perdeu moral e forma. Overall de ${c!.ov} para ${n.ov}.`)
       setDecisionRolling(false)
       setRollingChoice(null)
       advance(n)
@@ -86,7 +86,7 @@ export default function App() {
 
   const sum = (k: 'games' | 'goals' | 'assists' | 'clean') => c.seasons.reduce((t, s) => t + s[k], 0)
   const e = events.find(x => x.id === c.ev)
-  const timelineSeasons = c.seasons.slice(0, 21)
+  const timelineSeasons = c.seasons.slice(0, 13)
   const score = careerScore(c)
   const eventWeights = e ? decisionWeights(e.o) : []
   const cards = <div className="stats">{([['⚽', 'Gols', sum('goals')], ['👟', 'Assistências', sum('assists')], ['🏟️', 'Jogos', sum('games')], ['📈', 'Overall', c.ov], ['⭐', 'Nota média', c.seasons.length ? (c.seasons.reduce((t, s) => t + s.rating, 0) / c.seasons.length).toFixed(1) : '-'], ...(c.pos === 'Goleiro' ? [['🧤', 'Sem sofrer gol', sum('clean')]] : [])] as [string, string, string | number][]).map(([icon, label, v]) => <div key={label}><span>{icon}</span><b>{v}</b>{label}</div>)}</div>
@@ -124,7 +124,8 @@ export default function App() {
       <div className="grid">{c.offers.map(o => <button className="card" key={o.club.n} onClick={() => { setNews(''); advance(sign(c, o)) }}>
         <Crest name={o.club.n} size={64} /><h4>{o.club.n}</h4>Prestígio e estrutura: {o.club.p}<br />Chance de jogar: {o.chance}%<br />Concorrência: {o.chance > 65 ? 'baixa' : o.chance > 35 ? 'média' : 'alta'}<br />Salário: {brl(o.salary)}/mês<br />Técnico espera: {o.chance > 65 ? 'que você decida jogos' : 'paciência e trabalho'}
       </button>)}</div>
-      {c.phase === 'market' && canStay(c) && <button className="main" onClick={() => advance(sign(c, null))}>{c.contract > 0 ? 'Ficar no clube' : 'Renovar contrato'}</button>}
+      {c.phase === 'market' && c.canRenew === false && <p className="tip">O clube não ofereceu renovação. A negociação é obrigatória com outro time.</p>}
+      {c.phase === 'market' && canStay(c) && c.canRenew !== false && <button className="main" onClick={() => advance(sign(c, null))}>{c.contract > 0 ? 'Ficar no clube' : 'Renovar contrato'}</button>}
       {c.phase === 'market' && c.age >= 32 && <button onClick={() => setC({ ...c, phase: 'post' })}>Aposentar</button>}
     </section>}
 
@@ -133,16 +134,16 @@ export default function App() {
       <p className="tip">Qual vai ser sua atitude? Cada opção mostra o que muda.</p>
       {decisionRolling && <div className="draw-status">🎲 Sorteando resultado em {decisionCountdown}s</div>}
       <div className="decision-grid">{e.o.map((o, i) => <button key={i} className={`decision-card ${rollingChoice === i ? 'rolling' : ''} ${rollingChoice !== null && rollingChoice !== i ? 'dimmed' : ''}`} disabled={decisionRolling} onClick={() => decide(i)}>
-        <span className="decision-chance"><b>{eventWeights[i]}%</b> chance de dar certo</span>
+        <span className="decision-chance"><b>{eventWeights[i] >= 60 ? 'Pode dar certo' : 'Pode dar ruim'}</b></span>
         <b>{o[0] as string}</b><br />
         <small>{Object.entries(o[1] as Record<string, number>).map(([k, v]) => `${FX[k]} ${v > 0 ? '▲' : '▼'}`).join('  ')}</small>
         <span className="outcome-bar">
-          <b className="green" style={{ width: `${eventWeights[i]}%` }}>{eventWeights[i]}% green</b>
-          <b className="red" style={{ width: `${100 - eventWeights[i]}%` }}>{100 - eventWeights[i]}% red</b>
+          <b className="green" style={{ width: `${eventWeights[i]}%` }}>Pode dar bom</b>
+          <b className="red" style={{ width: `${100 - eventWeights[i]}%` }}>Pode dar ruim</b>
         </span>
       </button>)}</div>
       {decisionResult && <p className={`decision-result ${decisionResult.success ? 'good' : 'bad'}`}>
-        {decisionResult.success ? '✓ Decisão assertiva' : '× Decisão errada'} — próxima chance: {decisionResult.chance}%
+        {decisionResult.success ? '✓ Decisão boa' : '× Decisão ruim'}
       </p>}
     </section>}
 
