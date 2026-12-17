@@ -6,7 +6,7 @@ export const GOALS = ['Ser o melhor do mundo', 'Jogar uma Copa do Mundo', 'Jogar
 export type Offer = { club: Club; salary: number; chance: number }
 export type Season = { year: number; age: number; club: string; ov: number; games: number; starts: number; mins: number; goals: number; assists: number; clean: number; rating: number; notes: string[] }
 export type Player = { name: string; nick: string; state: string; foot: string; number: number; pos: string; goal: string; mode: number }
-export type Career = Player & { seed: number; age: number; year: number; ov: number; peak: number; pot: number; fis: number; moral: number; disc: number; pop: number; elenco: number; tec: number; money: number; club?: Club; salary: number; topSalary: number; contract: number; seasons: Season[]; caps: number; cups: number; europe: boolean; titles: string[]; moves: number; offers: Offer[]; phase: 'offers' | 'event' | 'market' | 'post' | 'end'; ev: string; used: string[]; post?: string; decisionChance: number; lastDecision?: 'good' | 'bad' }
+export type Career = Player & { seed: number; age: number; year: number; ov: number; peak: number; pot: number; fis: number; moral: number; disc: number; pop: number; elenco: number; tec: number; money: number; club?: Club; salary: number; topSalary: number; contract: number; seasons: Season[]; caps: number; cups: number; europe: boolean; titles: string[]; moves: number; offers: Offer[]; phase: 'offers' | 'event' | 'market' | 'post' | 'end'; ev: string; used: string[]; post?: string; decisionChance: number; lastDecision?: 'good' | 'bad'; abandoned?: boolean }
 
 export function rnd(c: { seed: number }) {
   let t = (c.seed = (c.seed + 0x6D2B79F5) | 0)
@@ -117,6 +117,52 @@ export const posts = (c: Career) => [
 export function category(c: Career) {
   const best = c.titles.some(t => t.startsWith('Melhor'))
   return best ? 'Lenda' : c.peak >= 85 ? 'Craque' : c.pot >= 85 && c.peak < 78 ? (c.disc < 50 ? 'Talento desperdiçado' : 'Promessa não realizada') : c.elenco >= 90 ? 'Rei da resenha' : c.pop >= 75 ? 'Ídolo' : c.peak >= 76 ? 'Jogador de sucesso' : 'Operário da bola'
+}
+
+export function decisionWeights(options: any[]): number[] {
+  if (!options.length) return []
+  const nets = options.map((option) => Object.entries(option[1] as Record<string, number>).reduce((total, [key, value]) => {
+    if (key === 'money') return total + (value > 0 ? 2 : -2)
+    return total + (value > 0 ? 1 : -1)
+  }, 0))
+  const count = nets.length
+  if (count === 1) return [100]
+  const ranked = nets.map((net, index) => ({ net, index })).sort((a, b) => b.net - a.net)
+  const weights = Array(count).fill(0)
+  if (count === 2) {
+    if (ranked[0].net === ranked[1].net) return [50, 50]
+    if (ranked[0].net >= 2 && ranked[1].net <= 0) {
+      weights[ranked[0].index] = 100
+    } else {
+      weights[ranked[0].index] = 90
+      weights[ranked[1].index] = 10
+    }
+  } else {
+    if (ranked[0].net === ranked[1].net && ranked[1].net === ranked[2].net) return [34, 33, 33]
+    weights[ranked[0].index] = ranked[0].net >= 2 && ranked[1].net <= 0 ? 80 : 70
+    weights[ranked[1].index] = ranked[0].net >= 2 && ranked[1].net <= 0 ? 10 : 20
+    weights[ranked[2].index] = 100 - weights[ranked[0].index] - weights[ranked[1].index]
+  }
+  return weights
+}
+
+export function careerScore(c: Career) {
+  const games = c.seasons.reduce((total, season) => total + season.games, 0)
+  const goals = c.seasons.reduce((total, season) => total + season.goals, 0)
+  const rating = c.seasons.length
+    ? c.seasons.reduce((total, season) => total + season.rating, 0) / c.seasons.length
+    : 0
+  let score = 0
+  score += clamp(c.peak * 0.42)
+  score += clamp(rating * 8)
+  score += clamp((games / 400) * 18)
+  score += clamp((goals / 250) * 15)
+  score += clamp(c.caps * 1.2)
+  score += clamp(c.cups * 8)
+  score += clamp(c.titles.length * 3)
+  if (c.abandoned) score -= 22
+  if (c.europe) score += 5
+  return clamp(Math.round(score), 0, 100)
 }
 export const marks = (c: Career) => [c.titles.some(t => t.startsWith('Melhor')), c.cups > 0, c.caps > 0, c.europe]
 export const achieved = (c: Career) => marks(c)[GOALS.indexOf(c.goal)]

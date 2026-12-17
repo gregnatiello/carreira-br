@@ -66,6 +66,48 @@ main{text-align:center}.shirt{justify-content:center;flex-wrap:wrap;text-align:l
 
 .mobile-career-list{display:none}
 
+.career-share-card{
+  max-width:760px;
+  margin:18px auto;
+  padding:18px;
+  border:1px solid #33403a;
+  border-radius:16px;
+  background:linear-gradient(135deg,#171d1b,#202822);
+  text-align:left
+}
+.career-share-card.selection{border-color:#d6a94a;box-shadow:0 0 28px #d6a94a18}
+.selection-line{
+  margin:-18px -18px 14px;
+  padding:8px 12px;
+  border-bottom:1px solid #d6a94a;
+  background:#d6a94a12;
+  color:#f2ca67;
+  font-weight:800;
+  text-align:center
+}
+.selection-line span{font-size:1.1rem;margin-right:6px}
+.share-main{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.share-main h2{margin:2px 0;font-size:2.2rem}
+.share-main p{margin:0;color:#adb8b2}
+.share-totals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.share-totals span{display:grid;place-items:center;min-height:68px;border:1px solid #303a36;border-radius:10px;color:#bac4bf}
+.share-totals b{display:block;color:var(--gold);font:800 1.8rem 'Barlow Condensed',sans-serif}
+.career-score{
+  display:flex;
+  align-items:baseline;
+  justify-content:center;
+  gap:6px;
+  margin:12px 0;
+  padding:10px;
+  border:1px solid #d6a94a55;
+  border-radius:12px;
+  background:#d6a94a0d;
+  color:#dfe5e2
+}
+.career-score span{font-size:.72rem;font-weight:800;letter-spacing:.08em;color:#b9c3be}
+.career-score b{font:800 2.8rem 'Barlow Condensed',sans-serif;color:var(--gold)}
+.career-score small{color:#b9c3be}
+
 @media(max-width:600px){
   body{background:#0b0f19}
   main{padding:0 8px 190px}
@@ -160,7 +202,8 @@ main{text-align:center}.shirt{justify-content:center;flex-wrap:wrap;text-align:l
   .career-dashboard .news>p{display:none}
   .career-dashboard .news .tip{display:none}
   .decision-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-  .decision-card{min-height:92px;padding:8px;font-size:.78rem}
+  .decision-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 2px 6px}
+  .decision-card{flex:0 0 78%;min-height:92px;padding:8px;font-size:.78rem;scroll-snap-align:start}
   .decision-card small{font-size:.65rem;margin-top:5px}
   .decision-chance{margin:0 0 5px}
   .decision-chance b{font-size:1.15rem}
@@ -195,4 +238,12 @@ main{text-align:center}.shirt{justify-content:center;flex-wrap:wrap;text-align:l
   .career-dashboard .transfer-window>.grid .card h4{margin:4px 0}
   .career-dashboard .transfer-window>.grid .card .crest{width:48px!important;height:48px!important}
   .career-dashboard .transfer-window>.main{position:absolute;right:8px;bottom:8px;width:auto;min-height:40px;margin:0;padding:8px 12px}
+  .career-share-card{margin:10px 0;padding:12px;border-radius:12px}
+  .selection-line{margin:-12px -12px 10px;padding:7px 8px;font-size:.72rem}
+  .share-main h2{font-size:1.6rem}
+  .share-main .crest{width:58px!important;height:58px!important}
+  .share-totals{grid-template-columns:repeat(2,1fr);gap:6px}
+  .share-totals span{min-height:58px}
+  .career-score{margin:8px 0;padding:7px}
+  .career-score b{font-size:2.2rem}
 }

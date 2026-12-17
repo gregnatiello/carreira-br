@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import events from './data/events.json'
 import Crest from './components/Crest'
 import Pitch from './components/Pitch'
-import { Career, GOALS, achieved, marks, canStay, category, choose, newCareer, posts, sign } from './engine/engine'
+import { Career, GOALS, achieved, marks, canStay, category, careerScore, choose, decisionWeights, newCareer, posts, sign } from './engine/engine'
 
 const load = (k: string, d: any) => { try { return JSON.parse(localStorage.getItem(k)!) ?? d } catch { return d } }
 const FX: Record<string, string> = { fis: 'Forma', moral: 'Moral', disc: 'Disciplina', pop: 'Fama', elenco: 'Elenco', tec: 'Evolução', money: 'Dinheiro' }
@@ -19,13 +19,20 @@ export default function App() {
   useEffect(() => { try { localStorage.setItem('cbr2', JSON.stringify(c)); localStorage.setItem('cbr-hist', JSON.stringify(history)) } catch {} }, [c, history])
   const set = (k: string, v: any) => setF({ ...f, [k]: v })
   const reset = () => { setC(null); setGoal(''); setNews(''); setDecisionResult(null) }
+  const abandon = () => {
+    if (!c) return
+    const abandoned = { ...c, phase: 'end' as const, post: 'Abandonou a carreira antes do adeus oficial.', abandoned: true }
+    setC(abandoned)
+    setHistory([`${c.name}: ${category(c)}, pico ${c.peak}, carreira abandonada`, ...history])
+  }
   const advance = (n: Career) => {
     const before = c ? marks(c) : []
     setParty(marks(n).flatMap((v, i) => v && !before[i] ? [i] : []))
     setC(n)
   }
   const decide = (i: number) => {
-    const chance = c!.decisionChance ?? 70
+    const weights = decisionWeights(e!.o)
+    const chance = weights[i] ?? 0
     const success = Math.random() * 100 < chance
     const n = choose(c!, i, success), s = n.seasons.slice(c!.seasons.length)
     setDecisionResult({ success, chance: n.decisionChance })
@@ -60,13 +67,26 @@ export default function App() {
 
   const sum = (k: 'games' | 'goals' | 'assists' | 'clean') => c.seasons.reduce((t, s) => t + s[k], 0)
   const e = events.find(x => x.id === c.ev)
+  const timelineSeasons = c.seasons.slice(0, 21)
+  const score = careerScore(c)
+  const eventWeights = e ? decisionWeights(e.o) : []
   const cards = <div className="stats">{([['⚽', 'Gols', sum('goals')], ['👟', 'Assistências', sum('assists')], ['🏟️', 'Jogos', sum('games')], ['📈', 'Overall', c.ov], ['⭐', 'Nota média', c.seasons.length ? (c.seasons.reduce((t, s) => t + s.rating, 0) / c.seasons.length).toFixed(1) : '-'], ...(c.pos === 'Goleiro' ? [['🧤', 'Sem sofrer gol', sum('clean')]] : [])] as [string, string, string | number][]).map(([icon, label, v]) => <div key={label}><span>{icon}</span><b>{v}</b>{label}</div>)}</div>
   const stats = <><b>{sum('games')}</b> jogos, <b>{sum('goals')}</b> gols, <b>{sum('assists')}</b> assistências{c.pos === 'Goleiro' && <>, <b>{sum('clean')}</b> jogos sem sofrer gol</>}</>
+  const shareCareer = async () => {
+    const text = `Minha carreira no Carreira BR: ${c.name} — ${category(c)}. ${sum('games')} jogos, ${sum('goals')} gols e ${sum('assists')} assistências. ${c.caps} convocações${c.caps > 0 ? ' para a Seleção' : ''}${c.cups > 0 ? ` e ${c.cups} Copas do Mundo` : ''}. OVR máximo: ${c.peak}.`
+    try {
+      if (navigator.share) await navigator.share({ title: 'Minha carreira no Carreira BR', text })
+      else if (navigator.clipboard) await navigator.clipboard.writeText(text)
+      setNews('Carreira pronta para compartilhar.')
+    } catch {
+      setNews('Compartilhamento cancelado.')
+    }
+  }
 
   return <main className="career-dashboard">
     <header className="shirt">
       <strong>{c.number}</strong>
-      <div><h2>{c.nick || c.name}</h2><p>{c.pos}, {c.age} anos, {c.club?.n ?? 'sem clube'}</p>
+      <div><h2>Craque {c.name}</h2><p>{c.pos}, {c.age} anos, {c.club?.n ?? 'sem clube'}</p>
         <p className={achieved(c) ? 'gold' : ''}>Sonho: {c.goal}{achieved(c) && ' (conquistado!)'}</p></div>
       {c.club && <Crest name={c.club.n} size={72} />}
     </header>
@@ -93,7 +113,7 @@ export default function App() {
       <h3>{e.t}</h3><p>{e.d}</p>
       <p className="tip">Qual vai ser sua atitude? Cada opção mostra o que muda.</p>
       <div className="decision-grid">{e.o.map((o, i) => <button key={i} className="decision-card" onClick={() => decide(i)}>
-        <span className="decision-chance"><b>{c.decisionChance ?? 70}%</b> chance de acerto</span>
+        <span className="decision-chance"><b>{eventWeights[i]}%</b> chance desta escolha</span>
         <b>{o[0] as string}</b><br />
         <small>{Object.entries(o[1] as Record<string, number>).map(([k, v]) => `${FX[k]} ${v > 0 ? '▲' : '▼'}`).join('  ')}</small>
       </button>)}</div>
@@ -114,14 +134,29 @@ export default function App() {
       <p>Clubes: {[...new Set(c.seasons.map(s => s.club))].join(', ')}</p>
       <p className="gold">{c.titles.join(' | ') || 'Sem títulos'}</p>
     </section>}
+    {c.phase === 'end' && <section className={`career-share-card ${c.caps > 0 ? 'selection' : ''}`}>
+      {c.caps > 0 && <div className="selection-line"><span>★</span> Seleção Brasileira · {c.caps} convocações · {c.cups} Copa{c.cups === 1 ? '' : 's'} do Mundo</div>}
+      <div className="share-main">
+        <div><small>CARREIRA DO CRAQUE</small><h2>{c.name}</h2><p>{category(c)} · pico {c.peak} OVR</p></div>
+        {c.seasons.length > 0 && <Crest name={[...new Set(c.seasons.map(s => s.club))].at(-1)!} size={70} />}
+      </div>
+      <div className="career-score"><span>NOTA FINAL</span><b>{score}</b><small>/100</small></div>
+      <div className="share-totals">
+        <span><b>{sum('games')}</b>Jogos</span>
+        <span><b>{sum('goals')}</b>Gols</span>
+        <span><b>{sum('assists')}</b>Assist.</span>
+        <span><b>{c.cups}</b>Copas</span>
+      </div>
+      <button className="main" onClick={shareCareer}>Compartilhar carreira</button>
+    </section>}
 
-    {c.seasons.length > 0 && <><h3>Linha do tempo</h3><p>{stats}</p><div className="scroll timeline-table"><table>
+    {timelineSeasons.length > 0 && <><h3>Linha do tempo</h3><p>{stats}</p><div className="scroll timeline-table"><table>
       <thead><tr>{['Ano', 'Idade', 'Clube', 'OVR', 'Jogos', 'Titular', 'Min', 'G', 'A', 'Nota', 'Destaques'].map(h => <th key={h}>{h}</th>)}</tr></thead>
-      <tbody>{[...c.seasons].reverse().map(s => <tr key={s.year}><td>{s.year}</td><td>{s.age}</td><td><Crest name={s.club} size={22} /> {s.club}</td><td>{s.ov}</td><td>{s.games}</td><td>{s.starts}</td><td>{s.mins}</td><td>{s.goals}</td><td>{s.assists}</td><td>{s.rating}</td><td>{s.notes.join(', ')}</td></tr>)}</tbody>
+      <tbody>{timelineSeasons.map(s => <tr key={s.year}><td>{s.year}</td><td>{s.age}</td><td><Crest name={s.club} size={22} /> {s.club}</td><td>{s.ov}</td><td>{s.games}</td><td>{s.starts}</td><td>{s.mins}</td><td>{s.goals}</td><td>{s.assists}</td><td>{s.rating}</td><td>{s.notes.join(', ')}</td></tr>)}</tbody>
     </table></div></>}
     <div className="mobile-career-list" aria-label="Linha do tempo da carreira">
       <div className="mobile-career-head"><span>IDADE</span><span>CLUBE</span><span>OVR</span><span>JOGOS</span><span>METAS</span><span>AST</span></div>
-      {[...c.seasons].reverse().slice(0, 9).map(s => <div className="mobile-career-row" key={`mobile-${s.year}`}>
+      {timelineSeasons.map(s => <div className="mobile-career-row" key={`mobile-${s.year}`}>
         <b className="mobile-age">{s.age}</b>
         <span className="mobile-club"><Crest name={s.club} size={30} /><b>{s.club}</b></span>
         <b className="mobile-ovr">{s.ov}</b>
@@ -137,10 +172,18 @@ export default function App() {
         <span className="mobile-goals"><b>0</b></span>
         <span className="mobile-assists"><b>0</b></span>
       </div>}
+      {c.seasons.length > 0 && c.seasons.at(-1)?.age !== c.age && <div className="mobile-career-row mobile-current-row">
+        <b className="mobile-age">{c.age}</b>
+        <span className="mobile-club">{c.club ? <Crest name={c.club.n} size={30} /> : <span className="mobile-empty-crest">BR</span>}<b>{c.club?.n ?? 'Sem clube'}</b></span>
+        <b className="mobile-ovr">{c.ov}</b>
+        <span className="mobile-games"><b>—</b></span>
+        <span className="mobile-goals"><b>—</b></span>
+        <span className="mobile-assists"><b>—</b></span>
+      </div>}
       {Array.from({ length: Math.max(0, 5 - c.seasons.length) }, (_, i) => c.age + i + 1).slice(0, 5).map(age => <div className="mobile-career-row mobile-future-row" key={`future-${age}`}>
         <b className="mobile-age">{age}</b><span className="mobile-club">{c.club?.n ?? 'Escolhendo clube...'}</span><span className="mobile-ovr">—</span><span>—</span><span>—</span><span>—</span>
       </div>)}
     </div>
-    <button onClick={() => reset()}>{c.phase === 'end' ? 'Nova carreira' : 'Abandonar carreira'}</button>
+    <button onClick={() => c.phase === 'end' ? reset() : abandon()}>{c.phase === 'end' ? 'Nova carreira' : 'Abandonar carreira'}</button>
   </main>
 }
