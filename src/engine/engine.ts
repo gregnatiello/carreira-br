@@ -91,7 +91,9 @@ export function choose(old: Career, option: number, success = true): Career {
     c.fis = clamp(c.fis - 6)
     c.moral = clamp(c.moral - 5)
   }
-  c.decisionChance = success ? clamp(c.decisionChance + 10, 70, 100) : clamp(c.decisionChance - 10, 30, 100)
+  c.decisionChance = success
+    ? clamp((c.decisionChance ?? 70) + 10, 70, 100)
+    : clamp((c.decisionChance ?? 70) - 10, 30, 100)
   c.lastDecision = success ? 'good' : 'bad'
   c.fis = clamp(c.fis + 6)
   for (let i = 0; i < c.mode; i++) {

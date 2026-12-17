@@ -93,7 +93,7 @@ export default function App() {
       <h3>{e.t}</h3><p>{e.d}</p>
       <p className="tip">Qual vai ser sua atitude? Cada opção mostra o que muda.</p>
       <div className="decision-grid">{e.o.map((o, i) => <button key={i} className="decision-card" onClick={() => decide(i)}>
-        <span className="decision-chance"><b>{c.decisionChance}%</b> chance de acerto</span>
+        <span className="decision-chance"><b>{c.decisionChance ?? 70}%</b> chance de acerto</span>
         <b>{o[0] as string}</b><br />
         <small>{Object.entries(o[1] as Record<string, number>).map(([k, v]) => `${FX[k]} ${v > 0 ? '▲' : '▼'}`).join('  ')}</small>
       </button>)}</div>
