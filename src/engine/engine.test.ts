@@ -8,7 +8,12 @@ function play(seed: number) {
   return c
 }
 test('mesma seed gera mesma carreira', () => expect(play(7)).toEqual(play(7)))
-test('carreira termina em aposentadoria', () => { const c = play(3); expect(c.phase).toBe('post'); expect(c.age).toBeLessThanOrEqual(39) })
+test('carreira segue ate perto dos 36 anos antes da aposentadoria', () => {
+  const c = play(3)
+  expect(c.phase).toBe('post')
+  expect(c.age).toBeGreaterThanOrEqual(35)
+  expect(c.age).toBeLessThanOrEqual(36)
+})
 test('decisao assertiva aumenta a chance ate 100%', () => {
   let c = newCareer(p, 7)
   c = sign(c, c.offers[0])

@@ -146,7 +146,7 @@ export function choose(old: Career, option: number, success = true): Career {
   c.fis = clamp(c.fis + 6)
   for (let i = 0; i < 2; i++) {
     season(c)
-    if (c.age >= 29 || (c.age >= 27 && (c.ov < 66 || rnd(c) < .2))) { c.phase = 'post'; return c }
+    if (c.age >= 36 || (c.age >= 35 && (c.ov < 66 || rnd(c) < .2))) { c.phase = 'post'; return c }
   }
   c.canRenew = rnd(c) < .55
   c.offers = makeOffers(c); c.phase = 'market'
