@@ -33,6 +33,7 @@ export default function App() {
   const [c, setC] = useState<Career | null>(() => load('cbr2', null))
   const [history, setHistory] = useState<string[]>(() => load('cbr-hist', []))
   const [goal, setGoal] = useState('')
+  const [started, setStarted] = useState(false)
   const [f, setF] = useState({ name: '', nick: '', state: 'SP', foot: 'Direito', number: 10, pos: 'Centroavante', mode: 1 })
   const [party, setParty] = useState<number[]>([])
   const [news, setNews] = useState('')
@@ -45,7 +46,7 @@ export default function App() {
     if (c?.phase === 'post' || c?.phase === 'end') postCareerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [c?.phase])
   const set = (k: string, v: any) => setF({ ...f, [k]: v })
-  const reset = () => { setC(null); setGoal(''); setNews(''); setDecisionResult(null) }
+  const reset = () => { setC(null); setGoal(''); setStarted(false); setNews(''); setDecisionResult(null) }
   const abandon = () => {
     if (!c) return
     const abandoned = { ...c, phase: 'end' as const, post: 'Abandonou a carreira antes do adeus oficial.', abandoned: true }
@@ -75,6 +76,17 @@ export default function App() {
       advance(n)
     }, 1000)
   }
+
+  if (!c && !goal && !started) return <main className="landing-screen">
+    <section className="landing-hero">
+      <div className="landing-eyebrow">CARREIRA BR · MODO CARREIRA</div>
+      <div className="landing-ball" aria-hidden="true">⚽</div>
+      <h1>Simule sua carreira<br /><span>de jogador</span></h1>
+      <p>Seu sonho começa aos 16 anos. Cada escolha pode mudar sua história.</p>
+      <button className="main landing-cta" onClick={() => setStarted(true)}>Começar minha carreira <span aria-hidden="true">→</span></button>
+    </section>
+    {history.length > 0 && <section className="landing-history"><h3>Carreiras encerradas</h3>{history.map((h, i) => <p key={i}>{h}</p>)}</section>}
+  </main>
 
   if (!c && !goal) return <main>
     <h1>Carreira BR</h1><p>Você tem 16 anos. Qual é o seu sonho?</p>
