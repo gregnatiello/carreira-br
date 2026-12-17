@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { careerScore, choose, decisionWeights, newCareer, sign } from './engine'
+import { careerScore, choose, decisionWeights, newCareer, resumeEarlyCareer, sign } from './engine'
 const p = { name: 'Teste', nick: 'T', state: 'SP', foot: 'Direito', number: 9, pos: 'Centroavante', goal: 'Ir para a Europa', mode: 1 }
 function play(seed: number) {
   let c = newCareer(p, seed)
@@ -8,11 +8,32 @@ function play(seed: number) {
   return c
 }
 test('mesma seed gera mesma carreira', () => expect(play(7)).toEqual(play(7)))
-test('carreira segue ate perto dos 36 anos antes da aposentadoria', () => {
+test('carreira segue ate os 36 anos antes da aposentadoria', () => {
   const c = play(3)
   expect(c.phase).toBe('post')
-  expect(c.age).toBeGreaterThanOrEqual(35)
-  expect(c.age).toBeLessThanOrEqual(36)
+  expect(c.age).toBe(36)
+  expect(c.seasons).toHaveLength(20)
+  expect(c.lastDecisionSeasons).toBe(2)
+})
+test('sementes diferentes mantem a carreira ate os 36 anos', () => {
+  for (let seed = 1; seed <= 10; seed++) {
+    const c = play(seed)
+    expect(c.phase).toBe('post')
+    expect(c.age).toBe(36)
+    expect(c.seasons).toHaveLength(20)
+  }
+})
+test('carreiras antigas encerradas antes dos 36 voltam para a janela de propostas', () => {
+  const c = newCareer(p, 7)
+  const signed = sign(c, c.offers[0])
+  signed.phase = 'post'
+  signed.age = 29
+  const resumed = resumeEarlyCareer(signed)
+  expect(resumed.phase).toBe('market')
+  expect(resumed.age).toBe(29)
+  expect(resumed.offers).toHaveLength(3)
+  signed.phase = 'end'
+  expect(resumeEarlyCareer(signed).phase).toBe('market')
 })
 test('decisao assertiva aumenta a chance ate 100%', () => {
   let c = newCareer(p, 7)

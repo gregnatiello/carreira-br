@@ -10,6 +10,7 @@ Jogo de simulação de carreira de futebol. Crie seu craque, escolha uma posiç�
 - Escolha de posição, objetivo, estado, pé dominante e número da camisa.
 - Propostas e transferências entre clubes brasileiros e internacionais.
 - Decisões com sorteio de resultado e efeitos sobre a carreira.
+- Carreira com 20 temporadas, decisões e janelas de propostas até os 36 anos.
 - Estatísticas e características específicas por posição.
 - Histórico, nota final e resumo compartilhável da carreira.
 - Nota final criteriosa: considera desempenho, longevidade, títulos, Seleção e experiência europeia; a nota máxima exige uma trajetória de elite.

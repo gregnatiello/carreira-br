@@ -6,7 +6,7 @@ export const GOALS = ['Ser o melhor do mundo', 'Jogar uma Copa do Mundo', 'Jogar
 export type Offer = { club: Club; salary: number; chance: number }
 export type Season = { year: number; age: number; club: string; ov: number; games: number; starts: number; mins: number; goals: number; assists: number; clean: number; saves: number; tackles: number; headedGoals: number; yellowCards: number; redCards: number; rating: number; notes: string[] }
 export type Player = { name: string; nick: string; state: string; foot: string; number: number; pos: string; goal: string; mode: number }
-export type Career = Player & { seed: number; age: number; year: number; ov: number; peak: number; pot: number; fis: number; moral: number; disc: number; pop: number; elenco: number; tec: number; money: number; club?: Club; salary: number; topSalary: number; contract: number; seasons: Season[]; caps: number; cups: number; europe: boolean; titles: string[]; moves: number; offers: Offer[]; phase: 'offers' | 'event' | 'market' | 'post' | 'end'; ev: string; used: string[]; post?: string; decisionChance: number; lastDecision?: 'good' | 'bad'; abandoned?: boolean; canRenew?: boolean }
+export type Career = Player & { seed: number; age: number; year: number; ov: number; peak: number; pot: number; fis: number; moral: number; disc: number; pop: number; elenco: number; tec: number; money: number; club?: Club; salary: number; topSalary: number; contract: number; seasons: Season[]; caps: number; cups: number; europe: boolean; titles: string[]; moves: number; offers: Offer[]; phase: 'offers' | 'event' | 'market' | 'post' | 'end'; ev: string; used: string[]; post?: string; decisionChance: number; lastDecision?: 'good' | 'bad'; lastDecisionSeasons?: number; abandoned?: boolean; canRenew?: boolean }
 
 export function rnd(c: { seed: number }) {
   let t = (c.seed = (c.seed + 0x6D2B79F5) | 0)
@@ -47,6 +47,15 @@ export function sign(old: Career, o: Offer | null): Career {
   else if (c.contract <= 0) { c.contract = 2; c.salary = Math.round(c.salary * 1.2) }
   c.topSalary = Math.max(c.topSalary, c.salary)
   nextEvent(c)
+  return c
+}
+export function resumeEarlyCareer(old: Career): Career {
+  const c = structuredClone(old)
+  if ((c.phase !== 'post' && c.phase !== 'end') || c.age >= 36 || c.abandoned) return c
+  c.phase = 'market'
+  c.canRenew = rnd(c) < .55
+  c.offers = makeOffers(c)
+  delete c.post
   return c
 }
 export const canStay = (c: Career) => c.contract > 0 || c.ov >= c.club!.p - 14
@@ -130,6 +139,7 @@ function season(c: Career) {
 
 export function choose(old: Career, option: number, success = true): Career {
   const c: any = structuredClone(old)
+  const previousSeasonCount = c.seasons.length
   const e: any = events.find(x => x.id === c.ev)
   for (const [k, v] of Object.entries(e.o[option][1])) {
     const amount = success ? (v as number) : Math.round((v as number) * -0.5)
@@ -146,7 +156,8 @@ export function choose(old: Career, option: number, success = true): Career {
   c.fis = clamp(c.fis + 6)
   for (let i = 0; i < 2; i++) {
     season(c)
-    if (c.age >= 36 || (c.age >= 35 && (c.ov < 66 || rnd(c) < .2))) { c.phase = 'post'; return c }
+    c.lastDecisionSeasons = c.seasons.length - previousSeasonCount
+    if (c.age >= 36) { c.phase = 'post'; return c }
   }
   c.canRenew = rnd(c) < .55
   c.offers = makeOffers(c); c.phase = 'market'

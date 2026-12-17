@@ -15,6 +15,10 @@ label{display:grid;gap:4px}
 .bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}progress{width:100%;accent-color:var(--grass)}
 .news{display:grid;gap:8px}
 .final{text-align:center;border:2px solid var(--gold);border-radius:12px;padding:24px;margin:20px 0}.gold{color:var(--gold)}
+.career-report{margin:18px 0;padding:16px;border:1px solid var(--gold);border-radius:12px;background:linear-gradient(135deg,#171d1b,#202822);scroll-margin-top:12px}
+.career-report h3{margin:0;text-align:center}
+.career-report .stats{margin:12px 0}
+.career-report>p{text-align:center;margin:8px 0}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
 
 main{text-align:center}.shirt{justify-content:center;flex-wrap:wrap;text-align:left}label{text-align:left}.card{text-align:center}

@@ -2,9 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import events from './data/events.json'
 import Crest from './components/Crest'
 import Pitch from './components/Pitch'
-import { Career, GOALS, achieved, marks, canStay, category, careerScore, choose, decisionWeights, newCareer, posts, sign } from './engine/engine'
+import { Career, GOALS, achieved, marks, canStay, category, careerScore, choose, decisionWeights, newCareer, posts, resumeEarlyCareer, sign } from './engine/engine'
 
-const load = (k: string, d: any) => { try { return JSON.parse(localStorage.getItem(k)!) ?? d } catch { return d } }
+const load = (k: string, d: any) => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(k)!)
+    if (k === 'cbr2' && (saved?.phase === 'post' || saved?.phase === 'end') && saved.age < 36 && !saved.abandoned) return resumeEarlyCareer(saved)
+    return saved ?? d
+  } catch { return d }
+}
 const FX: Record<string, string> = { fis: 'Forma', moral: 'Moral', disc: 'Disciplina', pop: 'Fama', elenco: 'Elenco', tec: 'Evolução', money: 'Dinheiro' }
 const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
 const positionProfiles: Record<string, { title: string; traits: string; accent: string }> = {
@@ -36,7 +42,7 @@ export default function App() {
   const postCareerRef = useRef<HTMLElement | null>(null)
   useEffect(() => { try { localStorage.setItem('cbr2', JSON.stringify(c)); localStorage.setItem('cbr-hist', JSON.stringify(history)) } catch {} }, [c, history])
   useEffect(() => {
-    if (c?.phase === 'post') postCareerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (c?.phase === 'post' || c?.phase === 'end') postCareerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [c?.phase])
   const set = (k: string, v: any) => setF({ ...f, [k]: v })
   const reset = () => { setC(null); setGoal(''); setNews(''); setDecisionResult(null) }
@@ -98,8 +104,26 @@ export default function App() {
 
   const sum = (k: 'games' | 'goals' | 'assists' | 'clean') => c.seasons.reduce((t, s) => t + s[k], 0)
   const e = events.find(x => x.id === c.ev)
-  const timelineSeasons = c.seasons.slice(0, 13)
+  const timelineSeasons = c.seasons.slice(0, 21)
   const score = careerScore(c)
+  const lastDecisionSeasonCount = Math.min(c.lastDecisionSeasons ?? 0, c.seasons.length)
+  const lastDecisionSeasons = lastDecisionSeasonCount > 0 ? c.seasons.slice(-lastDecisionSeasonCount) : []
+  const lastDecisionReport = c.lastDecision
+    ? `${c.lastDecision === 'good' ? 'Boa' : 'Ruim'}${c.lastDecisionSeasons === undefined ? ' · dados da temporada final não registrados neste save antigo' : ` · ${lastDecisionSeasons.length} temporada(s), ${lastDecisionSeasons.reduce((total, season) => total + season.games, 0)} jogos, ${lastDecisionSeasons.reduce((total, season) => total + season.goals, 0)} gols e ${lastDecisionSeasons.reduce((total, season) => total + season.assists, 0)} assistências`}`
+    : 'Sem decisão registrada'
+  const careerReport = <section className="career-report" ref={postCareerRef} tabIndex={-1}>
+    <h3>Relatório final da carreira</h3>
+    <div className="stats">
+      <div><span>📅</span><b>{c.seasons.length}</b>Temporadas</div>
+      <div><span>🏟️</span><b>{sum('games')}</b>Jogos</div>
+      <div><span>⚽</span><b>{sum('goals')}</b>Gols</div>
+      <div><span>👟</span><b>{sum('assists')}</b>Assistências</div>
+      <div><span>⭐</span><b>{c.peak}</b>OVR máximo</div>
+      <div><span>🏆</span><b>{c.titles.length}</b>Títulos</div>
+    </div>
+    <p>{c.caps} convocações · {c.cups} Copas do Mundo · {[...new Set(c.seasons.map(season => season.club))].length} clubes · Nota média {c.seasons.length ? (c.seasons.reduce((total, season) => total + season.rating, 0) / c.seasons.length).toFixed(2) : '0.00'}</p>
+    <p>Resultado da última decisão: {lastDecisionReport}.</p>
+  </section>
   const positionStats = {
     saves: c.seasons.reduce((t, s) => t + (s.saves ?? 0), 0),
     tackles: c.seasons.reduce((t, s) => t + (s.tackles ?? 0), 0),
@@ -166,7 +190,6 @@ export default function App() {
         <div><strong>{c.contract > 0 ? 'Continuar no clube' : 'Renovar contrato'}</strong><span>Manter seu time atual por mais uma etapa da carreira.</span></div>
         <button className="stay-button" onClick={() => advance(sign(c, null))}>{c.contract > 0 ? 'Ficar no clube' : 'Renovar'}</button>
       </div>}
-      {c.phase === 'market' && c.age >= 32 && <button onClick={() => setC({ ...c, phase: 'post' })}>Aposentar</button>}
     </section>}
 
     {c.phase === 'event' && e && <section className="news">
@@ -182,7 +205,7 @@ export default function App() {
       </p>}
     </section>}
 
-    {c.phase === 'post' && <section className="post-career" ref={postCareerRef} tabIndex={-1}><h3>Pendurou as chuteiras. E agora?</h3><div className="grid">{posts(c).map(([n, , text]) => <button className="card" key={n} onClick={() => {
+    {c.phase === 'post' && <section className="post-career">{careerReport}<h3>Pendurou as chuteiras. E agora?</h3><div className="grid">{posts(c).map(([n, , text]) => <button className="card" key={n} onClick={() => {
       setC({ ...c, phase: 'end', post: text })
       setHistory([`${c.name}: ${category(c)}, pico ${c.peak}, depois ${n}`, ...history])
     }}>{n}</button>)}</div></section>}
@@ -194,6 +217,7 @@ export default function App() {
       <p>Clubes: {[...new Set(c.seasons.map(s => s.club))].join(', ')}</p>
       <p className="gold">{c.titles.join(' | ') || 'Sem títulos'}</p>
     </section>}
+    {c.phase === 'end' && careerReport}
     {c.phase === 'end' && <section className={`career-share-card ${c.caps > 0 ? 'selection' : ''}`}>
       {c.caps > 0 && <div className="selection-line"><span>★</span> Seleção Brasileira · {c.caps} convocações · {c.cups} Copa{c.cups === 1 ? '' : 's'} do Mundo</div>}
       <div className="share-main">
