@@ -7,6 +7,21 @@ import { Career, GOALS, achieved, marks, canStay, category, careerScore, choose,
 const load = (k: string, d: any) => { try { return JSON.parse(localStorage.getItem(k)!) ?? d } catch { return d } }
 const FX: Record<string, string> = { fis: 'Forma', moral: 'Moral', disc: 'Disciplina', pop: 'Fama', elenco: 'Elenco', tec: 'Evolução', money: 'Dinheiro' }
 const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
+const positionProfiles: Record<string, { title: string; traits: string; accent: string }> = {
+  Goleiro: { title: 'Último defensor', traits: 'Defesas · Jogos sem sofrer gol · Reflexos', accent: '#e6b84a' },
+  Zagueiro: { title: 'Baluarte da defesa', traits: 'Desarmes · Gols de cabeça · Disciplina', accent: '#df6b4f' },
+  'Zagueiro central': { title: 'Baluarte da defesa', traits: 'Desarmes · Gols de cabeça · Disciplina', accent: '#df6b4f' },
+  Volante: { title: 'Motor do meio-campo', traits: 'Desarmes · Passe · Cartões disciplinares', accent: '#55a6d9' },
+  'Meio-campista': { title: 'Cérebro do time', traits: 'Assistências · Visão · Controle', accent: '#58c98c' },
+  'Meia-atacante': { title: 'Meia criativo', traits: 'Assistências · Finalização · Passes', accent: '#a78bfa' },
+  'Lateral esquerdo': { title: 'Apoio pela esquerda', traits: 'Cruzamentos · Assistências · Desarmes', accent: '#60b8e8' },
+  'Lateral direito': { title: 'Apoio pela direita', traits: 'Cruzamentos · Assistências · Desarmes', accent: '#60b8e8' },
+  'Lateral-esquerdo': { title: 'Apoio pela esquerda', traits: 'Cruzamentos · Assistências · Desarmes', accent: '#60b8e8' },
+  'Lateral-direito': { title: 'Apoio pela direita', traits: 'Cruzamentos · Assistências · Desarmes', accent: '#60b8e8' },
+  'Ponta esquerda': { title: 'Velocidade externa', traits: 'Drible · Assistências · Finalização', accent: '#b8d64a' },
+  'Ponta direita': { title: 'Velocidade externa', traits: 'Drible · Assistências · Finalização', accent: '#b8d64a' },
+  Centroavante: { title: 'Finalizador', traits: 'Gols · Cabeceio · Movimentação', accent: '#ef9b32' },
+}
 
 export default function App() {
   const [c, setC] = useState<Career | null>(() => load('cbr2', null))
@@ -71,6 +86,10 @@ export default function App() {
     <h2>Crie seu jogador</h2>
     <p>1. Toque no campo para escolher a posição: <b>{f.pos}</b></p>
     <Pitch value={f.pos} onChange={p => set('pos', p)} />
+    <div className="position-profile" style={{ borderColor: positionProfiles[f.pos]?.accent }}>
+      <span className="position-profile-tag">{f.pos}</span>
+      <div><h3>{positionProfiles[f.pos]?.title}</h3><p>{positionProfiles[f.pos]?.traits}</p></div>
+    </div>
     <p>2. Complete sua ficha.</p>
     <div className="grid">
       <label>Nome e sobrenome<input value={f.name} onChange={e => set('name', e.target.value)} /></label>
@@ -89,7 +108,30 @@ export default function App() {
   const timelineSeasons = c.seasons.slice(0, 13)
   const score = careerScore(c)
   const eventWeights = e ? decisionWeights(e.o) : []
-  const cards = <div className="stats">{([['⚽', 'Gols', sum('goals')], ['👟', 'Assistências', sum('assists')], ['🏟️', 'Jogos', sum('games')], ['📈', 'Overall', c.ov], ['⭐', 'Nota média', c.seasons.length ? (c.seasons.reduce((t, s) => t + s.rating, 0) / c.seasons.length).toFixed(1) : '-'], ...(c.pos === 'Goleiro' ? [['🧤', 'Sem sofrer gol', sum('clean')]] : [])] as [string, string, string | number][]).map(([icon, label, v]) => <div key={label}><span>{icon}</span><b>{v}</b>{label}</div>)}</div>
+  const positionStats = {
+    saves: c.seasons.reduce((t, s) => t + (s.saves ?? 0), 0),
+    tackles: c.seasons.reduce((t, s) => t + (s.tackles ?? 0), 0),
+    headedGoals: c.seasons.reduce((t, s) => t + (s.headedGoals ?? 0), 0),
+    yellowCards: c.seasons.reduce((t, s) => t + (s.yellowCards ?? 0), 0),
+    redCards: c.seasons.reduce((t, s) => t + (s.redCards ?? 0), 0),
+  }
+  const baseStats: [string, string, string | number][] = [
+    ['⚽', 'Gols', sum('goals')],
+    ['👟', 'Assistências', sum('assists')],
+    ['🏟️', 'Jogos', sum('games')],
+    ['📈', 'Overall', c.ov],
+    ['⭐', 'Nota média', c.seasons.length ? (c.seasons.reduce((t, s) => t + s.rating, 0) / c.seasons.length).toFixed(1) : '-'],
+  ]
+  const positionCards: [string, string, string | number][] = c.pos === 'Goleiro'
+    ? [['🧤', 'Defesas', positionStats.saves], ['🚫', 'Sem sofrer gol', sum('clean')], ...baseStats]
+    : c.pos === 'Zagueiro' || c.pos === 'Zagueiro central'
+      ? [['🛡️', 'Desarmes', positionStats.tackles], ['🧱', 'Gols de cabeça', positionStats.headedGoals], ['🟨', 'Amarelos', positionStats.yellowCards], ['🟥', 'Vermelhos', positionStats.redCards], ...baseStats]
+      : c.pos === 'Volante'
+        ? [['🛡️', 'Desarmes', positionStats.tackles], ['🟨', 'Amarelos', positionStats.yellowCards], ['🟥', 'Vermelhos', positionStats.redCards], ...baseStats]
+        : c.pos.startsWith('Lateral')
+          ? [['🛡️', 'Desarmes', positionStats.tackles], ['👟', 'Assistências', sum('assists')], ['🟨', 'Amarelos', positionStats.yellowCards], ['🟥', 'Vermelhos', positionStats.redCards], ...baseStats]
+          : baseStats
+  const cards = <div className="stats">{positionCards.map(([icon, label, v]) => <div key={label}><span>{icon}</span><b>{v}</b>{label}</div>)}</div>
   const stats = <><b>{sum('games')}</b> jogos, <b>{sum('goals')}</b> gols, <b>{sum('assists')}</b> assistências{c.pos === 'Goleiro' && <>, <b>{sum('clean')}</b> jogos sem sofrer gol</>}</>
   const shareCareer = async () => {
     const text = `Minha carreira no Carreira BR: ${c.name} — ${category(c)}. ${sum('games')} jogos, ${sum('goals')} gols e ${sum('assists')} assistências. ${c.caps} convocações${c.caps > 0 ? ' para a Seleção' : ''}${c.cups > 0 ? ` e ${c.cups} Copas do Mundo` : ''}. OVR máximo: ${c.peak}.`

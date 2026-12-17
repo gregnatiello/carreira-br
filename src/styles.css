@@ -116,6 +116,28 @@ main{text-align:center}.shirt{justify-content:center;flex-wrap:wrap;text-align:l
 .career-score b{font:800 2.8rem 'Barlow Condensed',sans-serif;color:var(--gold)}
 .career-score small{color:#b9c3be}
 
+.position-profile{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  max-width:520px;
+  margin:10px auto 16px;
+  padding:10px 14px;
+  border:1px solid var(--line);
+  border-left-width:5px;
+  border-radius:10px;
+  background:linear-gradient(135deg,#1d2421,#171b19);
+  text-align:left
+}
+.position-profile-tag{
+  min-width:92px;
+  text-align:center;
+  font:800 1.1rem 'Barlow Condensed',sans-serif;
+  color:#f4f6f5
+}
+.position-profile h3{margin:0;font-size:1.25rem}
+.position-profile p{margin:2px 0 0;color:#adb8b2;font-size:.82rem}
+
 @media(max-width:600px){
   body{background:#0b0f19}
   main{padding:0 8px 190px}
@@ -254,4 +276,7 @@ main{text-align:center}.shirt{justify-content:center;flex-wrap:wrap;text-align:l
   .share-totals span{min-height:58px}
   .career-score{margin:8px 0;padding:7px}
   .career-score b{font-size:2.2rem}
+  .position-profile{margin:8px 6px 14px;padding:8px 10px}
+  .position-profile-tag{min-width:78px;font-size:.92rem}
+  .position-profile h3{font-size:1.05rem}
 }
