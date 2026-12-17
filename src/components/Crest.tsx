@@ -48,25 +48,26 @@ export default function Crest({ name, size = 48 }: { name: string; size?: number
   const k = CLUBS.find(x => x.n === name)
   useEffect(() => setCandidate(0), [name])
   if (!k) return null
+  const assetBase = `${import.meta.env.BASE_URL}`.replace(/\/$/, '')
   const country = k.eu
     ? CLUB_COUNTRIES[name]
     : 'brazil'
   const countryName = COUNTRY_NAMES[name] ?? name
   const countryCandidates = country
     ? [
-        `/escudos/${country}/${countryName}.png`,
-        `/escudos/${country}/${countryName}.svg`,
-        `/escudos/${country}/${slug(name)}.png`,
-        `/escudos/${country}/${slug(name)}.svg`,
-        `/escudos/${country}/${name.replace(/ /g, '_')}.png`,
-        `/escudos/${country}/${name.replace(/ /g, '_')}.svg`,
+        `${assetBase}/escudos/${country}/${countryName}.png`,
+        `${assetBase}/escudos/${country}/${countryName}.svg`,
+        `${assetBase}/escudos/${country}/${slug(name)}.png`,
+        `${assetBase}/escudos/${country}/${slug(name)}.svg`,
+        `${assetBase}/escudos/${country}/${name.replace(/ /g, '_')}.png`,
+        `${assetBase}/escudos/${country}/${name.replace(/ /g, '_')}.svg`,
       ]
     : []
   const candidates = [
     ...countryCandidates,
-    `/escudos/${slug(name)}.png`,
-    `/escudos/${slug(name)}.svg`,
-    `/escudos/${SVG_NAMES[name] ?? `${name}.svg`}`,
+    `${assetBase}/escudos/${slug(name)}.png`,
+    `${assetBase}/escudos/${slug(name)}.svg`,
+    `${assetBase}/escudos/${SVG_NAMES[name] ?? `${name}.svg`}`,
   ]
   if (candidate < candidates.length) return (
     <img
