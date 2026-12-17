@@ -15,17 +15,23 @@ export default function App() {
   const [f, setF] = useState({ name: '', nick: '', state: 'SP', foot: 'Direito', number: 10, pos: 'Centroavante', mode: 1 })
   const [party, setParty] = useState<number[]>([])
   const [news, setNews] = useState('')
+  const [decisionResult, setDecisionResult] = useState<{ success: boolean; chance: number } | null>(null)
   useEffect(() => { try { localStorage.setItem('cbr2', JSON.stringify(c)); localStorage.setItem('cbr-hist', JSON.stringify(history)) } catch {} }, [c, history])
   const set = (k: string, v: any) => setF({ ...f, [k]: v })
-  const reset = () => { setC(null); setGoal(''); setNews('') }
+  const reset = () => { setC(null); setGoal(''); setNews(''); setDecisionResult(null) }
   const advance = (n: Career) => {
     const before = c ? marks(c) : []
     setParty(marks(n).flatMap((v, i) => v && !before[i] ? [i] : []))
     setC(n)
   }
   const decide = (i: number) => {
-    const n = choose(c!, i), s = n.seasons.slice(c!.seasons.length)
-    setNews(`Você jogou ${s.length} temporada(s): ${s.reduce((t, x) => t + x.goals, 0)} gols e ${s.reduce((t, x) => t + x.assists, 0)} assistências. Overall foi de ${c!.ov} para ${n.ov}.`)
+    const chance = c!.decisionChance ?? 70
+    const success = Math.random() * 100 < chance
+    const n = choose(c!, i, success), s = n.seasons.slice(c!.seasons.length)
+    setDecisionResult({ success, chance: n.decisionChance })
+    setNews(success
+      ? `Decisão assertiva (${chance}%): você jogou ${s.length} temporada(s) e somou ${s.reduce((t, x) => t + x.goals, 0)} gols com ${s.reduce((t, x) => t + x.assists, 0)} assistências. Overall de ${c!.ov} para ${n.ov}.`
+      : `Decisão errada (${chance}% de acerto): o resultado foi negativo. Você jogou ${s.length} temporada(s), mas perdeu moral e forma. Overall de ${c!.ov} para ${n.ov}.`)
     advance(n)
   }
 
@@ -57,7 +63,7 @@ export default function App() {
   const cards = <div className="stats">{([['⚽', 'Gols', sum('goals')], ['👟', 'Assistências', sum('assists')], ['🏟️', 'Jogos', sum('games')], ['📈', 'Overall', c.ov], ['⭐', 'Nota média', c.seasons.length ? (c.seasons.reduce((t, s) => t + s.rating, 0) / c.seasons.length).toFixed(1) : '-'], ...(c.pos === 'Goleiro' ? [['🧤', 'Sem sofrer gol', sum('clean')]] : [])] as [string, string, string | number][]).map(([icon, label, v]) => <div key={label}><span>{icon}</span><b>{v}</b>{label}</div>)}</div>
   const stats = <><b>{sum('games')}</b> jogos, <b>{sum('goals')}</b> gols, <b>{sum('assists')}</b> assistências{c.pos === 'Goleiro' && <>, <b>{sum('clean')}</b> jogos sem sofrer gol</>}</>
 
-  return <main>
+  return <main className="career-dashboard">
     <header className="shirt">
       <strong>{c.number}</strong>
       <div><h2>{c.nick || c.name}</h2><p>{c.pos}, {c.age} anos, {c.club?.n ?? 'sem clube'}</p>
@@ -73,7 +79,7 @@ export default function App() {
     </div></div>}
     <div className="bars">{([['Forma', c.fis], ['Moral', c.moral], ['Disciplina', c.disc], ['Fama', c.pop], ['Elenco', c.elenco]] as const).map(([n, v]) => <label key={n}>{n} {Math.round(v)}<progress max={100} value={v} /></label>)}</div>
 
-    {(c.phase === 'offers' || c.phase === 'market') && <>
+    {(c.phase === 'offers' || c.phase === 'market') && <section className="transfer-window">
       <h3>{c.phase === 'offers' ? 'Três propostas da base' : 'Janela de transferências'}</h3>
       <p className="tip">Toque em um clube para assinar. Clube maior dá visibilidade; mais chance de jogar ajuda você a evoluir.</p>
       <div className="grid">{c.offers.map(o => <button className="card" key={o.club.n} onClick={() => { setNews(''); advance(sign(c, o)) }}>
@@ -81,12 +87,19 @@ export default function App() {
       </button>)}</div>
       {c.phase === 'market' && canStay(c) && <button className="main" onClick={() => advance(sign(c, null))}>{c.contract > 0 ? 'Ficar no clube' : 'Renovar contrato'}</button>}
       {c.phase === 'market' && c.age >= 32 && <button onClick={() => setC({ ...c, phase: 'post' })}>Aposentar</button>}
-    </>}
+    </section>}
 
     {c.phase === 'event' && e && <section className="news">
       <h3>{e.t}</h3><p>{e.d}</p>
       <p className="tip">Qual vai ser sua atitude? Cada opção mostra o que muda.</p>
-      {e.o.map((o, i) => <button key={i} className="card" onClick={() => decide(i)}><b>{o[0] as string}</b><br /><small>{Object.entries(o[1] as Record<string, number>).map(([k, v]) => `${FX[k]} ${v > 0 ? '▲' : '▼'}`).join('  ')}</small></button>)}
+      <div className="decision-grid">{e.o.map((o, i) => <button key={i} className="decision-card" onClick={() => decide(i)}>
+        <span className="decision-chance"><b>{c.decisionChance}%</b> chance de acerto</span>
+        <b>{o[0] as string}</b><br />
+        <small>{Object.entries(o[1] as Record<string, number>).map(([k, v]) => `${FX[k]} ${v > 0 ? '▲' : '▼'}`).join('  ')}</small>
+      </button>)}</div>
+      {decisionResult && <p className={`decision-result ${decisionResult.success ? 'good' : 'bad'}`}>
+        {decisionResult.success ? '✓ Decisão assertiva' : '× Decisão errada'} — próxima chance: {decisionResult.chance}%
+      </p>}
     </section>}
 
     {c.phase === 'post' && <><h3>Pendurou as chuteiras. E agora?</h3><div className="grid">{posts(c).map(([n, , text]) => <button className="card" key={n} onClick={() => {
@@ -102,10 +115,32 @@ export default function App() {
       <p className="gold">{c.titles.join(' | ') || 'Sem títulos'}</p>
     </section>}
 
-    {c.seasons.length > 0 && <><h3>Linha do tempo</h3><p>{stats}</p><div className="scroll"><table>
+    {c.seasons.length > 0 && <><h3>Linha do tempo</h3><p>{stats}</p><div className="scroll timeline-table"><table>
       <thead><tr>{['Ano', 'Idade', 'Clube', 'OVR', 'Jogos', 'Titular', 'Min', 'G', 'A', 'Nota', 'Destaques'].map(h => <th key={h}>{h}</th>)}</tr></thead>
       <tbody>{[...c.seasons].reverse().map(s => <tr key={s.year}><td>{s.year}</td><td>{s.age}</td><td><Crest name={s.club} size={22} /> {s.club}</td><td>{s.ov}</td><td>{s.games}</td><td>{s.starts}</td><td>{s.mins}</td><td>{s.goals}</td><td>{s.assists}</td><td>{s.rating}</td><td>{s.notes.join(', ')}</td></tr>)}</tbody>
     </table></div></>}
+    <div className="mobile-career-list" aria-label="Linha do tempo da carreira">
+      <div className="mobile-career-head"><span>IDADE</span><span>CLUBE</span><span>OVR</span><span>JOGOS</span><span>METAS</span><span>AST</span></div>
+      {[...c.seasons].reverse().slice(0, 9).map(s => <div className="mobile-career-row" key={`mobile-${s.year}`}>
+        <b className="mobile-age">{s.age}</b>
+        <span className="mobile-club"><Crest name={s.club} size={30} /><b>{s.club}</b></span>
+        <b className="mobile-ovr">{s.ov}</b>
+        <span className="mobile-games"><b>⚽</b>{s.games}</span>
+        <span className="mobile-goals"><b>⚽</b>{s.goals}</span>
+        <span className="mobile-assists"><b>➜</b>{s.assists}</span>
+      </div>)}
+      {c.seasons.length === 0 && <div className="mobile-career-row mobile-current-row">
+        <b className="mobile-age">{c.age}</b>
+        <span className="mobile-club">{c.club ? <Crest name={c.club.n} size={30} /> : <span className="mobile-empty-crest">BR</span>}<b>{c.club?.n ?? 'Sem clube'}</b></span>
+        <b className="mobile-ovr">{c.ov}</b>
+        <span className="mobile-games"><b>—</b></span>
+        <span className="mobile-goals"><b>0</b></span>
+        <span className="mobile-assists"><b>0</b></span>
+      </div>}
+      {Array.from({ length: Math.max(0, 5 - c.seasons.length) }, (_, i) => c.age + i + 1).slice(0, 5).map(age => <div className="mobile-career-row mobile-future-row" key={`future-${age}`}>
+        <b className="mobile-age">{age}</b><span className="mobile-club">{c.club?.n ?? 'Escolhendo clube...'}</span><span className="mobile-ovr">—</span><span>—</span><span>—</span><span>—</span>
+      </div>)}
+    </div>
     <button onClick={() => reset()}>{c.phase === 'end' ? 'Nova carreira' : 'Abandonar carreira'}</button>
   </main>
 }

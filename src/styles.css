@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700;800&display=swap');
 :root{--bg:#101413;--card:#1b211f;--line:#313a36;--grass:#2fbf71;--gold:#f2c14e;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f6f5;font:16px/1.5 Barlow,sans-serif}
-main{max-width:880px;margin:auto;padding:24px 16px}
+main{max-width:1400px;margin:auto;padding:24px 16px}
 h1,h2,h3,h4,.shirt strong,.shirt em,.big{font-family:'Barlow Condensed',sans-serif;margin:8px 0;line-height:1.05}
 h1{font-size:4rem}h3{font-size:1.6rem;margin-top:28px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}
@@ -27,3 +27,172 @@ main{text-align:center}.shirt{justify-content:center;flex-wrap:wrap;text-align:l
 .party{position:fixed;inset:0;background:#000d;display:grid;place-items:center;padding:20px;z-index:9}.party div{background:var(--card);border:3px solid var(--gold);border-radius:16px;padding:28px;max-width:420px}.party span{font-size:3rem;display:block;animation:pop .6s 3 alternate}
 @keyframes pop{to{transform:scale(1.3)}}@media(prefers-reduced-motion:reduce){.party span{animation:none}}
 @media(max-width:520px){h1{font-size:3rem}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.main{width:100%}}
+
+.career-dashboard{width:min(1460px,100%);min-height:100vh;text-align:left}
+.career-dashboard .shirt{width:100%;justify-content:flex-start}
+.career-dashboard .shirt>div{flex:1}
+.career-dashboard .bars{grid-template-columns:repeat(5,minmax(100px,1fr))}
+.career-dashboard .stats{grid-template-columns:repeat(6,minmax(100px,1fr));gap:10px}
+.career-dashboard .stats div{min-height:105px;display:grid;place-content:center}
+.news{max-width:none}
+.decision-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.decision-card{position:relative;margin:0;min-height:150px;padding:18px;text-align:center;border:1px solid var(--line);background:linear-gradient(145deg,#202824,#171c1a)}
+.decision-card:hover{transform:translateY(-2px);border-color:var(--gold)}
+.decision-card small{display:block;margin-top:10px;color:#bac5c0}
+.decision-chance{display:flex;flex-direction:column;align-items:center;margin:-4px auto 12px;color:#9fb3aa}
+.decision-chance b{font:800 1.8rem 'Barlow Condensed',sans-serif;color:var(--gold)}
+.decision-result{margin:14px 0;padding:12px;border-radius:8px;text-align:center;font-weight:800}
+.decision-result.good{border:1px solid var(--grass);background:#1f5c3a55;color:#78dfa9}
+.decision-result.bad{border:1px solid #e05a67;background:#7a273255;color:#ff9aa3}
+.timeline-table{width:100%;border:1px solid var(--line);border-radius:10px;background:#171b1a}
+.timeline-table table{min-width:920px}
+.timeline-table th{position:sticky;top:0;background:#0f1312;z-index:1;text-transform:uppercase;font-size:.75rem;color:#96a49e;letter-spacing:.08em}
+.timeline-table td{height:58px;font-size:.95rem}
+.timeline-table tbody tr:nth-child(odd){background:#1a201e}
+.timeline-table tbody tr:hover{background:#233028}
+
+@media(max-width:900px){
+  .career-dashboard{padding:14px 10px}
+  .career-dashboard .stats{grid-template-columns:repeat(3,1fr)}
+  .career-dashboard .bars{grid-template-columns:repeat(3,1fr)}
+  .career-dashboard .shirt strong{font-size:4rem}
+}
+@media(max-width:520px){
+  .career-dashboard .stats{grid-template-columns:repeat(2,1fr)}
+  .career-dashboard .bars{grid-template-columns:repeat(2,1fr)}
+  .decision-grid{grid-template-columns:1fr}
+  .timeline-table table{min-width:760px}
+}
+
+.mobile-career-list{display:none}
+
+@media(max-width:600px){
+  body{background:#0b0f19}
+  main{padding:0 8px 190px}
+  .career-dashboard{min-height:100svh;padding:8px 8px 210px}
+  .career-dashboard .shirt{
+    display:grid;
+    grid-template-columns:58px minmax(0,1fr) 62px;
+    align-items:center;
+    gap:8px;
+    margin:0 0 8px;
+    padding:10px;
+    border:1px solid #283142;
+    border-bottom:3px solid #ef9b32;
+    border-radius:14px;
+    background:linear-gradient(135deg,#151b2a,#111724)
+  }
+  .career-dashboard .shirt strong{font-size:3.2rem;text-align:center}
+  .career-dashboard .shirt h2{margin:0;font-size:1.45rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .career-dashboard .shirt p{font-size:.78rem;color:#aeb8c8}
+  .career-dashboard .shirt .crest{width:58px!important;height:58px!important}
+  .career-dashboard .stats{
+    grid-template-columns:repeat(3,1fr);
+    gap:5px;
+    margin:8px 0
+  }
+  .career-dashboard .stats div{min-height:62px;padding:5px;border:1px solid #202938;border-radius:9px}
+  .career-dashboard .stats span{font-size:1.05rem}
+  .career-dashboard .stats b{font-size:1.55rem}
+  .career-dashboard .bars{display:none}
+
+  .timeline-table{display:none}
+  .mobile-career-list{display:block;border:1px solid #222b3b;border-radius:10px;overflow:hidden;background:#101521}
+  .mobile-career-head,.mobile-career-row{
+    display:grid;
+    grid-template-columns:42px minmax(116px,1.7fr) 46px 48px 48px 42px;
+    align-items:center;
+    min-width:0
+  }
+  .mobile-career-head{
+    height:32px;
+    padding:0 6px;
+    color:#7e8a9d;
+    font-size:.58rem;
+    font-weight:800;
+    letter-spacing:.04em;
+    border-bottom:1px solid #273044
+  }
+  .mobile-career-head span:nth-child(n+3){text-align:center}
+  .mobile-career-row{
+    min-height:58px;
+    padding:4px 6px;
+    border-bottom:1px solid #20283a;
+    background:#151b29
+  }
+  .mobile-career-row:nth-child(even){background:#111723}
+  .mobile-age{
+    width:34px;height:34px;
+    display:grid;place-items:center;
+    border-radius:50%;
+    background:#edf1f7;color:#151a24
+  }
+  .mobile-club{display:flex;align-items:center;gap:6px;min-width:0;font-size:.78rem}
+  .mobile-club b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mobile-ovr{
+    width:38px;height:38px;
+    display:grid;place-items:center;
+    margin:auto;
+    border-radius:9px;
+    background:#ef9b32;color:#17130d;
+    box-shadow:0 0 18px #ef9b3222
+  }
+  .mobile-games,.mobile-goals,.mobile-assists{text-align:center;font-size:.72rem;color:#b4bed0}
+  .mobile-games b,.mobile-goals b,.mobile-assists b{display:inline-block;color:#dce3ed;margin-right:2px}
+  .mobile-future-row{min-height:54px;opacity:.34}
+  .mobile-current-row{background:#192235}
+  .mobile-empty-crest{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#273047;font-size:.65rem}
+
+  .career-dashboard .news{
+    position:fixed;
+    left:8px;right:8px;bottom:8px;
+    z-index:20;
+    max-height:190px;
+    overflow:auto;
+    margin:0;
+    padding:10px;
+    border:1px solid #303a4d;
+    border-radius:16px;
+    background:#101622f7;
+    box-shadow:0 -12px 35px #02040a99
+  }
+  .career-dashboard .news h3{margin:2px 0;font-size:1.15rem}
+  .career-dashboard .news>p{display:none}
+  .career-dashboard .news .tip{display:none}
+  .decision-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .decision-card{min-height:92px;padding:8px;font-size:.78rem}
+  .decision-card small{font-size:.65rem;margin-top:5px}
+  .decision-chance{margin:0 0 5px}
+  .decision-chance b{font-size:1.15rem}
+  .decision-result{position:absolute;left:10px;right:10px;bottom:8px;margin:0;padding:6px;font-size:.72rem}
+
+  .career-dashboard .transfer-window{
+    position:fixed;
+    left:0;right:0;bottom:0;
+    z-index:18;
+    height:270px;
+    padding:12px 8px;
+    border-top:1px solid #283147;
+    background:#0c111cf7
+  }
+  .career-dashboard .transfer-window h3{margin:0;font-size:1.25rem}
+  .career-dashboard .transfer-window>.tip{display:none}
+  .career-dashboard .transfer-window>.grid{
+    display:flex;
+    grid-template-columns:none;
+    overflow-x:auto;
+    gap:7px;
+    padding:8px 0
+  }
+  .career-dashboard .transfer-window>.grid .card{
+    flex:0 0 150px;
+    min-height:150px;
+    margin:0;
+    padding:8px;
+    text-align:center;
+    border-radius:12px
+  }
+  .career-dashboard .transfer-window>.grid .card h4{margin:4px 0}
+  .career-dashboard .transfer-window>.grid .card .crest{width:48px!important;height:48px!important}
+  .career-dashboard .transfer-window>.main{position:absolute;right:8px;bottom:8px;width:auto;min-height:40px;margin:0;padding:8px 12px}
+}
