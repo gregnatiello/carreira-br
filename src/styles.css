@@ -41,6 +41,14 @@ main{text-align:center}.shirt{justify-content:center;flex-wrap:wrap;text-align:l
 .decision-card small{display:block;margin-top:10px;color:#bac5c0}
 .decision-chance{display:flex;flex-direction:column;align-items:center;margin:-4px auto 12px;color:#9fb3aa}
 .decision-chance b{font:800 1.8rem 'Barlow Condensed',sans-serif;color:var(--gold)}
+.outcome-bar{display:flex;width:100%;height:34px;margin-top:12px;border-radius:7px;overflow:hidden}
+.outcome-bar b{display:grid!important;place-items:center;padding:4px 8px;color:white;font-size:.72rem}
+.outcome-bar .green{background:#27a867}
+.outcome-bar .red{background:#d24b5a}
+.decision-card.rolling{border-color:#f2c14e;box-shadow:0 0 24px #f2c14e55;animation:decisionPulse .8s infinite alternate}
+.decision-card.dimmed{opacity:.45}
+.draw-status{margin:8px 0;padding:10px;border:1px solid #f2c14e;border-radius:8px;color:#f2c14e;text-align:center;font-weight:800}
+@keyframes decisionPulse{to{transform:scale(.98);box-shadow:0 0 38px #f2c14e88}}
 .decision-result{margin:14px 0;padding:12px;border-radius:8px;text-align:center;font-weight:800}
 .decision-result.good{border:1px solid var(--grass);background:#1f5c3a55;color:#78dfa9}
 .decision-result.bad{border:1px solid #e05a67;background:#7a273255;color:#ff9aa3}

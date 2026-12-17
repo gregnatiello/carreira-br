@@ -16,6 +16,9 @@ export default function App() {
   const [party, setParty] = useState<number[]>([])
   const [news, setNews] = useState('')
   const [decisionResult, setDecisionResult] = useState<{ success: boolean; chance: number } | null>(null)
+  const [decisionRolling, setDecisionRolling] = useState(false)
+  const [rollingChoice, setRollingChoice] = useState<number | null>(null)
+  const [decisionCountdown, setDecisionCountdown] = useState(0)
   useEffect(() => { try { localStorage.setItem('cbr2', JSON.stringify(c)); localStorage.setItem('cbr-hist', JSON.stringify(history)) } catch {} }, [c, history])
   const set = (k: string, v: any) => setF({ ...f, [k]: v })
   const reset = () => { setC(null); setGoal(''); setNews(''); setDecisionResult(null) }
@@ -31,15 +34,31 @@ export default function App() {
     setC(n)
   }
   const decide = (i: number) => {
+    if (decisionRolling) return
     const weights = decisionWeights(e!.o)
     const chance = weights[i] ?? 0
-    const success = Math.random() * 100 < chance
-    const n = choose(c!, i, success), s = n.seasons.slice(c!.seasons.length)
-    setDecisionResult({ success, chance: n.decisionChance })
-    setNews(success
-      ? `Decisão assertiva (${chance}%): você jogou ${s.length} temporada(s) e somou ${s.reduce((t, x) => t + x.goals, 0)} gols com ${s.reduce((t, x) => t + x.assists, 0)} assistências. Overall de ${c!.ov} para ${n.ov}.`
-      : `Decisão errada (${chance}% de acerto): o resultado foi negativo. Você jogou ${s.length} temporada(s), mas perdeu moral e forma. Overall de ${c!.ov} para ${n.ov}.`)
-    advance(n)
+    setDecisionRolling(true)
+    setRollingChoice(i)
+    setDecisionCountdown(4)
+    let seconds = 3
+    const timer = window.setInterval(() => {
+      if (seconds > 0) {
+        setDecisionCountdown(seconds)
+        seconds--
+        return
+      }
+      window.clearInterval(timer)
+      setDecisionCountdown(0)
+      const success = Math.random() * 100 < chance
+      const n = choose(c!, i, success), s = n.seasons.slice(c!.seasons.length)
+      setDecisionResult({ success, chance: n.decisionChance })
+      setNews(success
+        ? `Decisão assertiva (${chance}%): você jogou ${s.length} temporada(s) e somou ${s.reduce((t, x) => t + x.goals, 0)} gols com ${s.reduce((t, x) => t + x.assists, 0)} assistências. Overall de ${c!.ov} para ${n.ov}.`
+        : `Decisão errada (${chance}% de acerto): o resultado foi negativo. Você jogou ${s.length} temporada(s), mas perdeu moral e forma. Overall de ${c!.ov} para ${n.ov}.`)
+      setDecisionRolling(false)
+      setRollingChoice(null)
+      advance(n)
+    }, 1000)
   }
 
   if (!c && !goal) return <main>
@@ -112,10 +131,15 @@ export default function App() {
     {c.phase === 'event' && e && <section className="news">
       <h3>{e.t}</h3><p>{e.d}</p>
       <p className="tip">Qual vai ser sua atitude? Cada opção mostra o que muda.</p>
-      <div className="decision-grid">{e.o.map((o, i) => <button key={i} className="decision-card" onClick={() => decide(i)}>
-        <span className="decision-chance"><b>{eventWeights[i]}%</b> chance desta escolha</span>
+      {decisionRolling && <div className="draw-status">🎲 Sorteando resultado em {decisionCountdown}s</div>}
+      <div className="decision-grid">{e.o.map((o, i) => <button key={i} className={`decision-card ${rollingChoice === i ? 'rolling' : ''} ${rollingChoice !== null && rollingChoice !== i ? 'dimmed' : ''}`} disabled={decisionRolling} onClick={() => decide(i)}>
+        <span className="decision-chance"><b>{eventWeights[i]}%</b> chance de dar certo</span>
         <b>{o[0] as string}</b><br />
         <small>{Object.entries(o[1] as Record<string, number>).map(([k, v]) => `${FX[k]} ${v > 0 ? '▲' : '▼'}`).join('  ')}</small>
+        <span className="outcome-bar">
+          <b className="green" style={{ width: `${eventWeights[i]}%` }}>{eventWeights[i]}% green</b>
+          <b className="red" style={{ width: `${100 - eventWeights[i]}%` }}>{100 - eventWeights[i]}% red</b>
+        </span>
       </button>)}</div>
       {decisionResult && <p className={`decision-result ${decisionResult.success ? 'good' : 'bad'}`}>
         {decisionResult.success ? '✓ Decisão assertiva' : '× Decisão errada'} — próxima chance: {decisionResult.chance}%
