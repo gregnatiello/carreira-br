@@ -33,7 +33,42 @@ test('pesos das decisoes somam 100%', () => {
 test('abandono reduz a nota da carreira', () => {
   let c = newCareer(p, 7)
   c = sign(c, c.offers[0])
+  c.peak = 70
   const normal = careerScore(c)
   c.abandoned = true
   expect(careerScore(c)).toBeLessThan(normal)
+})
+test('nota perfeita exige carreira de elite com selecao e experiencia europeia', () => {
+  const c = newCareer(p, 7)
+  c.peak = 99
+  c.seasons = Array.from({ length: 13 }, (_, i) => ({
+    year: 2027 + i,
+    age: 16 + i,
+    club: 'Clube de elite',
+    ov: 99,
+    games: 100,
+    starts: 100,
+    mins: 8500,
+    goals: 30,
+    assists: 10,
+    clean: 0,
+    saves: 0,
+    tackles: 0,
+    headedGoals: 0,
+    yellowCards: 0,
+    redCards: 0,
+    rating: 8.5,
+    notes: [],
+  }))
+  c.caps = 80
+  c.cups = 3
+  c.europe = true
+  c.titles = Array.from({ length: 8 }, (_, i) => `Título ${i + 1}`)
+
+  expect(careerScore(c)).toBe(100)
+  c.caps = 0
+  expect(careerScore(c)).toBeLessThan(100)
+  c.caps = 80
+  c.europe = false
+  expect(careerScore(c)).toBeLessThan(100)
 })

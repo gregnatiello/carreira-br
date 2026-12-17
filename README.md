@@ -12,6 +12,7 @@ Jogo de simulação de carreira de futebol. Crie seu craque, escolha uma posiç�
 - Decisões com sorteio de resultado e efeitos sobre a carreira.
 - Estatísticas e características específicas por posição.
 - Histórico, nota final e resumo compartilhável da carreira.
+- Nota final criteriosa: considera desempenho, longevidade, títulos, Seleção e experiência europeia; a nota máxima exige uma trajetória de elite.
 - Escudos carregados de `public/escudos`, com alternativa visual quando um arquivo não está disponível.
 - Carreira e histórico salvos localmente no navegador; não é necessário criar uma conta.
 

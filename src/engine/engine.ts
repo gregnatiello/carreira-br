@@ -202,15 +202,16 @@ export function careerScore(c: Career) {
     ? c.seasons.reduce((total, season) => total + season.rating, 0) / c.seasons.length
     : 0
   let score = 0
-  score += clamp(c.peak * 0.42)
-  score += clamp(rating * 8)
-  score += clamp((games / 400) * 18)
-  score += clamp((goals / 250) * 15)
-  score += clamp(c.caps * 1.2)
-  score += clamp(c.cups * 8)
-  score += clamp(c.titles.length * 3)
+  score += clamp((c.peak - 50) / 49) * 20
+  score += clamp((rating - 6) / 2.5) * 12
+  score += clamp(games / 1000) * 12
+  score += clamp(goals / 300) * 8
+  score += clamp(c.titles.length / 8) * 10
+  score += clamp(c.caps / 80) * 14
+  score += clamp(c.cups / 3) * 8
+  score += clamp(c.seasons.length / 13) * 8
+  if (c.europe) score += 8
   if (c.abandoned) score -= 22
-  if (c.europe) score += 5
   return clamp(Math.round(score), 0, 100)
 }
 export const marks = (c: Career) => [c.titles.some(t => t.startsWith('Melhor')), c.cups > 0, c.caps > 0, c.europe]

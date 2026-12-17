@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import events from './data/events.json'
 import Crest from './components/Crest'
 import Pitch from './components/Pitch'
@@ -33,7 +33,11 @@ export default function App() {
   const [decisionResult, setDecisionResult] = useState<{ success: boolean; chance: number } | null>(null)
   const [decisionRolling, setDecisionRolling] = useState(false)
   const [rollingChoice, setRollingChoice] = useState<number | null>(null)
+  const postCareerRef = useRef<HTMLElement | null>(null)
   useEffect(() => { try { localStorage.setItem('cbr2', JSON.stringify(c)); localStorage.setItem('cbr-hist', JSON.stringify(history)) } catch {} }, [c, history])
+  useEffect(() => {
+    if (c?.phase === 'post') postCareerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [c?.phase])
   const set = (k: string, v: any) => setF({ ...f, [k]: v })
   const reset = () => { setC(null); setGoal(''); setNews(''); setDecisionResult(null) }
   const abandon = () => {
@@ -178,10 +182,10 @@ export default function App() {
       </p>}
     </section>}
 
-    {c.phase === 'post' && <><h3>Pendurou as chuteiras. E agora?</h3><div className="grid">{posts(c).map(([n, , text]) => <button className="card" key={n} onClick={() => {
+    {c.phase === 'post' && <section className="post-career" ref={postCareerRef} tabIndex={-1}><h3>Pendurou as chuteiras. E agora?</h3><div className="grid">{posts(c).map(([n, , text]) => <button className="card" key={n} onClick={() => {
       setC({ ...c, phase: 'end', post: text })
       setHistory([`${c.name}: ${category(c)}, pico ${c.peak}, depois ${n}`, ...history])
-    }}>{n}</button>)}</div></>}
+    }}>{n}</button>)}</div></section>}
 
     {c.phase === 'end' && <section className="final">
       <h1>{category(c)}</h1><p>“{c.post}”</p>
