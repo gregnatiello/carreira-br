@@ -33,7 +33,6 @@ export default function App() {
   const [decisionResult, setDecisionResult] = useState<{ success: boolean; chance: number } | null>(null)
   const [decisionRolling, setDecisionRolling] = useState(false)
   const [rollingChoice, setRollingChoice] = useState<number | null>(null)
-  const [decisionCountdown, setDecisionCountdown] = useState(0)
   useEffect(() => { try { localStorage.setItem('cbr2', JSON.stringify(c)); localStorage.setItem('cbr-hist', JSON.stringify(history)) } catch {} }, [c, history])
   const set = (k: string, v: any) => setF({ ...f, [k]: v })
   const reset = () => { setC(null); setGoal(''); setNews(''); setDecisionResult(null) }
@@ -54,16 +53,7 @@ export default function App() {
     const chance = weights[i] ?? 0
     setDecisionRolling(true)
     setRollingChoice(i)
-    setDecisionCountdown(2)
-    let seconds = 1
-    const timer = window.setInterval(() => {
-      if (seconds > 0) {
-        setDecisionCountdown(seconds)
-        seconds--
-        return
-      }
-      window.clearInterval(timer)
-      setDecisionCountdown(0)
+    window.setTimeout(() => {
       const success = Math.random() * 100 < chance
       const n = choose(c!, i, success), s = n.seasons.slice(c!.seasons.length)
       setDecisionResult({ success, chance: n.decisionChance })
@@ -92,22 +82,20 @@ export default function App() {
     </div>
     <p>2. Complete sua ficha.</p>
     <div className="grid">
-      <label>Nome e sobrenome<input value={f.name} onChange={e => set('name', e.target.value)} /></label>
-      <label>Apelido<input value={f.nick} onChange={e => set('nick', e.target.value)} /></label>
+      <label>Nome do craque<input value={f.nick} onChange={e => set('nick', e.target.value)} placeholder="Apelido que vai na camisa" /></label>
       <label>Estado<select value={f.state} onChange={e => set('state', e.target.value)}>{'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ').map(s => <option key={s}>{s}</option>)}</select></label>
       <label>Pé dominante<select value={f.foot} onChange={e => set('foot', e.target.value)}><option>Direito</option><option>Esquerdo</option></select></label>
       <label>Camisa<input type="number" min={1} max={99} value={f.number} onChange={e => set('number', +e.target.value)} /></label>
       <label>Ritmo<select value={f.mode} onChange={e => set('mode', +e.target.value)}><option value={1}>Intenso (1 temporada por decisão)</option><option value={2}>Normal (2 temporadas)</option><option value={3}>Rápido (3 temporadas)</option></select></label>
     </div>
-    <button className="main" disabled={!f.name.trim()} onClick={() => setC(newCareer({ ...f, goal }))}>Ver propostas</button>
-    {!f.name.trim() && <p>Digite seu nome para continuar.</p>}
+    <button className="main" disabled={!f.nick.trim()} onClick={() => setC(newCareer({ ...f, name: f.nick.trim(), nick: f.nick.trim(), goal }))}>Ver propostas</button>
+    {!f.nick.trim() && <p>Digite o nome do craque para continuar.</p>}
   </main>
 
   const sum = (k: 'games' | 'goals' | 'assists' | 'clean') => c.seasons.reduce((t, s) => t + s[k], 0)
   const e = events.find(x => x.id === c.ev)
   const timelineSeasons = c.seasons.slice(0, 13)
   const score = careerScore(c)
-  const eventWeights = e ? decisionWeights(e.o) : []
   const positionStats = {
     saves: c.seasons.reduce((t, s) => t + (s.saves ?? 0), 0),
     tackles: c.seasons.reduce((t, s) => t + (s.tackles ?? 0), 0),
@@ -166,23 +154,24 @@ export default function App() {
       <div className="grid">{c.offers.map(o => <button className="card" key={o.club.n} onClick={() => { setNews(''); advance(sign(c, o)) }}>
         <Crest name={o.club.n} size={64} /><h4>{o.club.n}</h4>Prestígio e estrutura: {o.club.p}<br />Chance de jogar: {o.chance}%<br />Concorrência: {o.chance > 65 ? 'baixa' : o.chance > 35 ? 'média' : 'alta'}<br />Salário: {brl(o.salary)}/mês<br />Técnico espera: {o.chance > 65 ? 'que você decida jogos' : 'paciência e trabalho'}
       </button>)}</div>
-      {c.phase === 'market' && c.canRenew === false && <p className="tip">O clube não ofereceu renovação. A negociação é obrigatória com outro time.</p>}
-      {c.phase === 'market' && canStay(c) && c.canRenew !== false && <button className="main" onClick={() => advance(sign(c, null))}>{c.contract > 0 ? 'Ficar no clube' : 'Renovar contrato'}</button>}
+      {c.phase === 'market' && c.canRenew === false && <div className="negotiation-alert" role="status">
+        <strong>O clube decidiu negociar seu contrato</strong>
+        <span>Para continuar a carreira, escolha uma proposta de outro time. Não há opção de renovação nesta janela.</span>
+      </div>}
+      {c.phase === 'market' && canStay(c) && c.canRenew !== false && <div className="stay-option">
+        <div><strong>{c.contract > 0 ? 'Continuar no clube' : 'Renovar contrato'}</strong><span>Manter seu time atual por mais uma etapa da carreira.</span></div>
+        <button className="stay-button" onClick={() => advance(sign(c, null))}>{c.contract > 0 ? 'Ficar no clube' : 'Renovar'}</button>
+      </div>}
       {c.phase === 'market' && c.age >= 32 && <button onClick={() => setC({ ...c, phase: 'post' })}>Aposentar</button>}
     </section>}
 
     {c.phase === 'event' && e && <section className="news">
       <h3>{e.t}</h3><p>{e.d}</p>
       <p className="tip">Qual vai ser sua atitude? Cada opção mostra o que muda.</p>
-      {decisionRolling && <div className="draw-status">🎲 Sorteando resultado em {decisionCountdown}s</div>}
+      {decisionRolling && <div className="draw-status">🎲 Sorteando resultado...</div>}
       <div className="decision-grid">{e.o.map((o, i) => <button key={i} className={`decision-card ${rollingChoice === i ? 'rolling' : ''} ${rollingChoice !== null && rollingChoice !== i ? 'dimmed' : ''}`} disabled={decisionRolling} onClick={() => decide(i)}>
-        <span className="decision-chance"><b>{eventWeights[i] >= 60 ? 'Pode dar certo' : 'Pode dar ruim'}</b></span>
-        <b>{o[0] as string}</b><br />
+        <b>{o[0] as string}</b>
         <small>{Object.entries(o[1] as Record<string, number>).map(([k, v]) => `${FX[k]} ${v > 0 ? '▲' : '▼'}`).join('  ')}</small>
-        <span className="outcome-bar">
-          <b className="green" style={{ width: `${eventWeights[i]}%` }}>Pode dar bom</b>
-          <b className="red" style={{ width: `${100 - eventWeights[i]}%` }}>Pode dar ruim</b>
-        </span>
       </button>)}</div>
       {decisionResult && <p className={`decision-result ${decisionResult.success ? 'good' : 'bad'}`}>
         {decisionResult.success ? '✓ Decisão boa' : '× Decisão ruim'}
